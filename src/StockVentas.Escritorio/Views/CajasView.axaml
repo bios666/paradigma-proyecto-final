@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.CajasView"
+             x:DataType="vm:CajasViewModel">
+  <ScrollViewer x:Name="Desplazador">
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="Historial de cajas" Classes="titulo" />
+
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- Corrección de una caja cerrada -->
+      <Border Classes="tarjeta" IsVisible="{Binding Corrigiendo}">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding TituloCorreccion}" Classes="subtitulo" TextWrapping="Wrap" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="Antes de corregir se hace una copia de seguridad, y la corrección queda en el registro de operaciones con el motivo." />
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Text="Monto inicial" Classes="etiqueta" />
+              <TextBox Text="{Binding CorregirInicialTexto}" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Text="Efectivo contado al cerrar" Classes="etiqueta" />
+              <TextBox Text="{Binding CorregirContadoTexto}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3">
+              <TextBlock Text="Motivo de la corrección" Classes="etiqueta" />
+              <TextBox Text="{Binding MotivoCorreccion}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding ErrorCorreccion}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding ErrorCorreccion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Content="Guardar corrección" Classes="confirmar" Command="{Binding GuardarCorreccionCommand}" />
+            <Button Content="Cancelar" Classes="neutro" Command="{Binding CancelarCorreccionCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Todavía no hay cajas cerradas. Cada empleado abre y cierra su caja desde «Caja»."
+                 TextWrapping="Wrap" IsVisible="{Binding !HayCerradas}" />
+
+      <!-- Cajas ya cerradas: el administrador las puede corregir -->
+      <Border Classes="tarjeta" IsVisible="{Binding HayCerradas}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Cajas cerradas" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="Las últimas 30. Si al cerrar se escribió mal un monto, tocá «Corregir»: se ve el motivo de la última corrección." />
+          <ItemsControl ItemsSource="{Binding Cerradas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaCajaCerrada">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Fechas}" Classes="secundario" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Montos}" Classes="secundario" Classes.error="{Binding HayDiferencia}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Correccion}" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource AzulIngreso}"
+                               IsVisible="{Binding HayCorreccion}" />
+                    <!-- Salidas de dinero que registró el empleado -->
+                    <Border Classes="recuadro" Padding="10,6" Margin="0,4,0,0" IsVisible="{Binding HaySalidas}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="Salidas de dinero" FontWeight="SemiBold" FontSize="14" />
+                        <ItemsControl ItemsSource="{Binding Salidas}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilaSalida">
+                              <Grid ColumnDefinitions="140,*,Auto" Margin="0,1">
+                                <TextBlock Grid.Column="0" Text="{Binding Fecha}" Classes="secundario" FontSize="14" />
+                                <TextBlock Grid.Column="1" Text="{Binding Motivo}" FontSize="14" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Monto}" FontSize="14" FontWeight="SemiBold" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Corregir" Classes="neutro" VerticalAlignment="Center" Command="{Binding CorregirCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Button Content="Actualizar" Classes="navegar" HorizontalAlignment="Left" Command="{Binding ActualizarCommand}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

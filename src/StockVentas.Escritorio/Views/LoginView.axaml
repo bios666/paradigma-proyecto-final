@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Enter" Command="{Binding EntrarCommand}" />
+  </UserControl.KeyBindings>
+  <!-- Inicio de Sesión → Empleado -->
+  <Border Classes="marcoIngreso" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Classes="tarjetaIngreso">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="0" Margin="0,0,0,10">
+          <TextBlock Text="Inicio de Sesión" Classes="tituloIngreso" />
+          <TextBlock Text="Empleado" Classes="subtituloIngreso" />
+        </StackPanel>
+        <TextBox Text="{Binding Usuario}" Classes="pildora" PlaceholderText="Usuario" />
+        <TextBox Text="{Binding Contrasena}" Classes="pildora contrasena" PlaceholderText="Contraseña" PasswordChar="●" />
+        <TextBlock Text="{Binding MensajeError}" Classes="errorIngreso"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button Classes="pildora verdeIngreso" Command="{Binding EntrarCommand}"><TextBlock Text="Entrar" /></Button>
+        <Button Content="←Atrás" Classes="enlaceIngreso" HorizontalAlignment="Right" Margin="0,-6,0,0" Command="{Binding AtrasCommand}" />
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

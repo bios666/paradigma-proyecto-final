@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.ClientesView"
+             x:DataType="vm:ClientesViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="{Binding Titulo}" Classes="titulo" />
+      <TextBlock Text="{Binding ResumenDeudas}" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+      <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- Cuenta del cliente elegido -->
+      <Border Classes="tarjeta" IsVisible="{Binding HayElegido}">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding TituloCuenta}" Classes="subtitulo" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DeudaTexto}" FontSize="22" FontWeight="Bold" />
+
+          <!-- Cobrar un pago (solo el empleado: entra en su caja; el administrador no tiene caja) -->
+          <StackPanel Spacing="6" IsVisible="{Binding !EsAdministrador}">
+            <TextBlock Text="Cobrar un pago (entra como efectivo en tu caja)" Classes="etiqueta" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBox Text="{Binding MontoPagoTexto}" Width="220" />
+              <Button Content="Cobrar" Classes="confirmar" Command="{Binding CobrarPagoCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Administrador: cargar una compra y dar de baja -->
+          <StackPanel Spacing="6" IsVisible="{Binding EsAdministrador}">
+            <TextBlock Text="Cargar una compra a cuenta corriente" Classes="etiqueta" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBox Text="{Binding DescripcionCompra}" Width="300" PlaceholderText="Qué compró" />
+              <TextBox Text="{Binding MontoCompraTexto}" Width="160" PlaceholderText="Monto" />
+              <Button Content="Cargar compra" Classes="navegar" Command="{Binding CargarCompraCommand}" />
+            </StackPanel>
+            <TextBlock Text="Motivo de la anulación (para anular una compra de la lista)" Classes="etiqueta" Margin="0,8,0,0" />
+            <TextBox Text="{Binding MotivoAnulacion}" Width="460" HorizontalAlignment="Left" />
+            <Button Content="Dar de baja al cliente" Classes="peligro" HorizontalAlignment="Left" Margin="0,8,0,0"
+                    Command="{Binding DarDeBajaCommand}" />
+          </StackPanel>
+
+          <TextBlock Text="Movimientos" Classes="etiqueta" />
+          <TextBlock Text="Todavía no hay movimientos." Classes="secundario" IsVisible="{Binding !HayMovimientos}" />
+          <ItemsControl ItemsSource="{Binding Movimientos}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaMovimiento">
+                <Grid ColumnDefinitions="150,*,140,120" Margin="0,5">
+                  <TextBlock Grid.Column="0" Text="{Binding Fecha}" Classes="secundario" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Descripcion}" TextWrapping="Wrap" VerticalAlignment="Center"
+                             Margin="0,0,12,0" Classes.secundario="{Binding Anulado}" />
+                  <TextBlock Grid.Column="2" Text="{Binding MontoTexto}" FontWeight="SemiBold" HorizontalAlignment="Right"
+                             VerticalAlignment="Center" Classes.error="{Binding SumaDeuda}" />
+                  <Button Grid.Column="3" Content="Anular" Classes="peligro" Margin="12,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                          IsVisible="{Binding SePuedeAnular}" Command="{Binding AnularCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Lista de clientes" Classes="subtitulo" />
+          <StackPanel>
+            <TextBlock Text="Buscar por nombre, apellido o DNI" Classes="etiqueta" />
+            <TextBox Text="{Binding Busqueda}" />
+          </StackPanel>
+          <TextBlock Text="No hay clientes que mostrar." Classes="secundario" IsVisible="{Binding !HayClientes}" />
+          <ItemsControl ItemsSource="{Binding Filas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaClienteCuenta">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" Classes.error="{Binding TieneDeuda}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Ver cuenta" Classes="navegar" Command="{Binding VerCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Nuevo cliente" Classes="subtitulo" />
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Text="Nombre" Classes="etiqueta" />
+              <TextBox Text="{Binding NuevoNombre}" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Text="Apellido" Classes="etiqueta" />
+              <TextBox Text="{Binding NuevoApellido}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="0">
+              <TextBlock Text="DNI (solo números)" Classes="etiqueta" />
+              <TextBox Text="{Binding NuevoDni}" />
+            </StackPanel>
+          </Grid>
+          <Button Content="Agregar cliente" Classes="confirmar" HorizontalAlignment="Left" Command="{Binding CrearClienteCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

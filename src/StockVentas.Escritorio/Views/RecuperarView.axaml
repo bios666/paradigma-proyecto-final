@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.RecuperarView"
+             x:DataType="vm:RecuperarViewModel">
+  <!-- Inicio de Sesión → Administrador → Recuperación -->
+  <Border Classes="marcoIngreso" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Classes="tarjetaIngreso">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="0" Margin="0,0,0,10">
+          <TextBlock Text="Inicio de Sesión" Classes="tituloIngreso" />
+          <TextBlock Text="Administrador → Recuperación" Classes="subtituloIngreso" />
+        </StackPanel>
+        <!-- Paso 1: la clave de recuperación -->
+        <StackPanel Spacing="14" IsVisible="{Binding !CodigoAceptado}">
+          <StackPanel Spacing="10">
+            <TextBox Text="{Binding Codigo}" Classes="pildora" PlaceholderText="Clave de Recuperación">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding EntrarCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <TextBlock Text="Ingrese la Clave de Recuperación" Classes="subtituloIngreso" FontSize="15" />
+          </StackPanel>
+          <TextBlock Text="{Binding MensajeError}" Classes="errorIngreso"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Classes="pildora verdeIngreso" Command="{Binding EntrarCommand}"><TextBlock Text="Entrar" /></Button>
+        </StackPanel>
+
+        <!-- Paso 2: como se olvidó la contraseña, se elige una nueva -->
+        <StackPanel Spacing="12" IsVisible="{Binding CodigoAceptado}">
+          <TextBlock Text="✓ Clave correcta. Elegí tu contraseña nueva (mínimo 6 caracteres)." Classes="textoIngreso"
+                     FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" />
+          <TextBox Text="{Binding NuevaContrasena}" Classes="pildora contrasena" PlaceholderText="Contraseña nueva" PasswordChar="●" />
+          <TextBox Text="{Binding RepetirContrasena}" Classes="pildora contrasena" PlaceholderText="Repetí la contraseña nueva" PasswordChar="●">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding GuardarYEntrarCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <TextBlock Text="{Binding MensajeError}" Classes="errorIngreso"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Classes="pildora verdeIngreso" Command="{Binding GuardarYEntrarCommand}" IsEnabled="{Binding !Ocupado}"><TextBlock Text="Guardar y entrar" /></Button>
+        </StackPanel>
+        <Button Content="←Atrás" Classes="enlaceIngreso" HorizontalAlignment="Right" Margin="0,-6,0,0" Command="{Binding AtrasCommand}" />
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

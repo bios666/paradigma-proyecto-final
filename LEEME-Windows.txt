@@ -1,0 +1,28 @@
+﻿STOCK Y VENTAS - Cómo usarlo en Windows
+=======================================
+
+1. Copiá StockVentas.exe a la computadora con Windows (por ejemplo, a una carpeta
+   C:\StockVentas o al Escritorio). Es un solo archivo: no hace falta instalar nada más.
+
+2. Hacé doble clic en StockVentas.exe.
+   La primera vez Windows puede mostrar «Windows protegió su PC» porque el programa
+   no está firmado: tocá «Más información» y después «Ejecutar de todas formas».
+
+3. La primera vez el programa pide crear la contraseña del administrador y guarda
+   el archivo credenciales.txt en el Escritorio (con las contraseñas de respaldo).
+   Guardalo en un lugar seguro.
+
+Dónde quedan los datos
+----------------------
+Los datos y las copias de seguridad NO se guardan junto al .exe, sino en:
+    %LOCALAPPDATA%\StockVentas
+(escribí eso en la barra de direcciones del Explorador de archivos y apretá Enter).
+Ahí están las carpetas «datos» (comercio.json) y «respaldos» (copias .zip).
+Por eso se puede reemplazar StockVentas.exe por una versión nueva sin perder nada.
+
+Para tenerlo a mano
+-------------------
+Clic derecho en StockVentas.exe > «Mostrar más opciones» > «Enviar a» >
+«Escritorio (crear acceso directo)». También se puede anclar a la barra de tareas.
+
+Requisitos: Windows 10 u 11 de 64 bits.

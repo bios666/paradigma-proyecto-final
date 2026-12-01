@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.InicioView"
+             x:DataType="vm:InicioViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="{Binding Saludo}" Classes="titulo" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Cajas" Classes="subtitulo" />
+          <TextBlock Text="{Binding ResumenCajas}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Stock" Classes="subtitulo" />
+          <TextBlock Text="{Binding TextoStock}" />
+          <ItemsControl ItemsSource="{Binding PocoStock}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" Classes="error" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Button Content="Actualizar" Classes="navegar" HorizontalAlignment="Left" Command="{Binding ActualizarCommand}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

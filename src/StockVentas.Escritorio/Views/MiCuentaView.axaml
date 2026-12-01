@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.MiCuentaView"
+             x:DataType="vm:MiCuentaViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" MaxWidth="640" HorizontalAlignment="Center">
+      <TextBlock Text="Mi cuenta" Classes="titulo" />
+
+      <TextBlock Text="{Binding MensajeError}" Classes="error" IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="16">
+          <TextBlock Text="Cambiar mi contraseña" Classes="subtitulo" />
+          <StackPanel>
+            <TextBlock Text="Contraseña actual" Classes="etiqueta" />
+            <TextBox Classes="contrasena" Text="{Binding ContrasenaActual}" PasswordChar="●" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Contraseña nueva (mínimo 6 caracteres)" Classes="etiqueta" />
+            <TextBox Classes="contrasena" Text="{Binding ContrasenaNueva}" PasswordChar="●" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Repetí la contraseña nueva" Classes="etiqueta" />
+            <TextBox Classes="contrasena" Text="{Binding RepetirNueva}" PasswordChar="●" />
+          </StackPanel>
+          <TextBlock Text="{Binding MensajeCambio}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold"
+                     IsVisible="{Binding MensajeCambio, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Content="Cambiar contraseña" Classes="confirmar" HorizontalAlignment="Left"
+                  Command="{Binding CambiarContrasenaCommand}" IsEnabled="{Binding !Ocupado}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Solo para el administrador -->
+      <Border Classes="tarjeta" IsVisible="{Binding EsAdministrador}">
+        <StackPanel Spacing="16">
+          <TextBlock Text="Contraseñas de respaldo" Classes="subtitulo" />
+          <TextBlock Classes="secundario"
+                     Text="Sirven para volver a entrar si olvidás tu contraseña (se pueden volver a usar). Al generar nuevas, las anteriores dejan de servir y credenciales.txt del Escritorio se reemplaza." />
+          <TextBlock Text="{Binding CodigosDisponibles}" />
+
+          <StackPanel>
+            <TextBlock Text="Escribí tu contraseña actual para confirmar" Classes="etiqueta" />
+            <TextBox Classes="contrasena" Text="{Binding ContrasenaParaRespaldo}" PasswordChar="●" />
+          </StackPanel>
+          <Button Content="Generar contraseñas de respaldo nuevas" Classes="navegar" HorizontalAlignment="Left"
+                  Command="{Binding GenerarCodigosCommand}" IsEnabled="{Binding !Ocupado}" />
+
+          <StackPanel Spacing="12" IsVisible="{Binding HayCodigos}">
+            <Border Classes="recuadro">
+              <ItemsControl ItemsSource="{Binding Codigos}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" Classes="codigo" Margin="0,3" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <TextBlock Classes="secundario"
+                       Text="Se guardaron solas en credenciales.txt, en el Escritorio (el archivo anterior se reemplazó)." />
+            <TextBlock Text="{Binding ArchivoGuardado}" Classes="secundario"
+                       IsVisible="{Binding ArchivoGuardado, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

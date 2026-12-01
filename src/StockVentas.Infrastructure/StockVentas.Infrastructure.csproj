@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>StockVentas.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StockVentas.Core\StockVentas.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="StockVentas.Core.Contratos" />
+    <Using Include="StockVentas.Core.Modelos" />
+    <Using Include="StockVentas.Core.Utilidades" />
+    <Using Include="StockVentas.Core.Validaciones" />
+    <Using Include="System.Text.Json" />
+  </ItemGroup>
+</Project>

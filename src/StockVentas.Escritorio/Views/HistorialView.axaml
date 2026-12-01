@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.HistorialView"
+             x:DataType="vm:HistorialViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="Historial de ventas" Classes="titulo" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Filtros" Classes="subtitulo" />
+          <Grid ColumnDefinitions="*,16,*,16,*,16,*">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Desde (día/mes/año)" Classes="etiqueta" />
+              <TextBox Text="{Binding DesdeTexto}" PlaceholderText="dd/mm/aaaa" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Hasta (día/mes/año)" Classes="etiqueta" />
+              <TextBox Text="{Binding HastaTexto}" PlaceholderText="dd/mm/aaaa" />
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+              <TextBlock Text="Vendió" Classes="etiqueta" />
+              <ComboBox ItemsSource="{Binding Vendedores}" SelectedItem="{Binding Vendedor}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OpcionVendedor"><TextBlock Text="{Binding Nombre}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="6">
+              <TextBlock Text="Estado" Classes="etiqueta" />
+              <ComboBox ItemsSource="{Binding Estados}" SelectedItem="{Binding Estado}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OpcionEstado"><TextBlock Text="{Binding Nombre}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <WrapPanel>
+            <Button Content="Buscar" Classes="confirmar" Margin="0,0,12,8" Command="{Binding BuscarCommand}" />
+            <Button Content="Hoy" Classes="neutro" Margin="0,0,12,8" Command="{Binding HoyCommand}" />
+            <Button Content="Este mes" Classes="neutro" Margin="0,0,12,8" Command="{Binding EsteMesCommand}" />
+            <Button Content="Todo" Classes="neutro" Margin="0,0,12,8" Command="{Binding TodoCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Resumen}" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="10">
+          <TextBlock Text="No hay ventas con esos filtros." Classes="secundario" IsVisible="{Binding !HayVentas}" />
+          <ItemsControl ItemsSource="{Binding Filas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaVenta">
+                <Grid ColumnDefinitions="*,150" Margin="0,6">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Estado}" Classes="error" IsVisible="{Binding EstaCancelada}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Ver ticket" Classes="navegar" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

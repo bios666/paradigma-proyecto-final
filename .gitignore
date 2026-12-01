@@ -1,0 +1,15 @@
+# Compilación (se regenera con dotnet build / dotnet publish)
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Ejecutables generados con ./publicar.sh (se publican aparte, como descarga)
+publicar/
+
+# Material que no forma parte del programa
+Paradigma/
+Contexto Claude.txt

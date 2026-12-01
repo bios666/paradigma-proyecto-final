@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.VentasPantallaView"
+             x:DataType="vm:VentasPantallaViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="18" Margin="0,0,0,18">
+      <TextBlock Text="Ventas" Classes="titulo" />
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Button Content="Registrar Venta" Classes="pestana" Classes.activa="{Binding EnRegistrar}" Command="{Binding RegistrarVentaCommand}" />
+        <Button Content="Historial de Ventas" Classes="pestana" Classes.activa="{Binding EnHistorial}" Command="{Binding HistorialDeVentasCommand}" />
+        <Button Content="Cancelar Venta" Classes="pestana" Classes.activa="{Binding EnCancelar}" Command="{Binding CancelarVentaCommand}" />
+      </StackPanel>
+    </StackPanel>
+    <ContentControl Content="{Binding Pestana}" />
+  </DockPanel>
+</UserControl>

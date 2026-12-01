@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.ReportesView"
+             x:DataType="vm:ReportesViewModel">
+  <UserControl.Resources>
+    <!-- Renglón de reporte: qué y detalle a la izquierda, monto a la derecha -->
+    <DataTemplate x:Key="FilaReporte" x:DataType="vm:FilaReporte">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+        <StackPanel Grid.Column="0" Spacing="1" Margin="0,0,16,0">
+          <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Valor}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="Reportes" Classes="titulo" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Período" Classes="subtitulo" />
+          <Grid ColumnDefinitions="260,16,260">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Desde (día/mes/año)" Classes="etiqueta" />
+              <TextBox Text="{Binding DesdeTexto}" PlaceholderText="dd/mm/aaaa" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Hasta (día/mes/año)" Classes="etiqueta" />
+              <TextBox Text="{Binding HastaTexto}" PlaceholderText="dd/mm/aaaa" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <WrapPanel>
+            <Button Content="Calcular" Classes="confirmar" Margin="0,0,12,8" Command="{Binding CalcularCommand}" />
+            <Button Content="Hoy" Classes="neutro" Margin="0,0,12,8" Command="{Binding HoyCommand}" />
+            <Button Content="Este mes" Classes="neutro" Margin="0,0,12,8" Command="{Binding EsteMesCommand}" />
+            <Button Content="Mes anterior" Classes="neutro" Margin="0,0,12,8" Command="{Binding MesAnteriorCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Ganancias" Classes="subtitulo" />
+          <ItemsControl ItemsSource="{Binding Ganancias}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LineaSaldo">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                  <TextBlock Grid.Column="0" Text="{Binding Etiqueta}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Valor}" FontWeight="SemiBold" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding TextoGanancia}" FontSize="22" FontWeight="Bold" Classes.error="{Binding HayPerdida}" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="No cuentan las ventas canceladas. Los productos «Fallido» no restan costo; los «Vencido» sí." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Productos más vendidos" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Los 10 que más unidades vendieron en el período, con su importe." />
+          <TextBlock Text="{Binding ResumenMasVendidos}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding MasVendidos}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Productos menos vendidos" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Los 10 que menos se vendieron (incluye los que no tuvieron ventas)." />
+          <ItemsControl ItemsSource="{Binding MenosVendidos}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Productos fallidos" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Ventas canceladas como «Fallido»: el producto no vuelve al stock." />
+          <TextBlock Text="{Binding ResumenFallidos}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Fallidos}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Devoluciones" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Ventas canceladas como «Devolución»: los productos volvieron al stock." />
+          <TextBlock Text="{Binding ResumenDevoluciones}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Devoluciones}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Ventas canceladas" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Todas las cancelaciones del período (devolución, fallido o vencido)." />
+          <TextBlock Text="{Binding ResumenCanceladas}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Canceladas}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Productos sin vender, ya vencidos" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="Lo que hay hoy en stock con la fecha de vencimiento pasada (no depende del período)." />
+          <TextBlock Text="{Binding ResumenVencidos}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding VencidosSinVender}" ItemTemplate="{StaticResource FilaReporte}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Registro de operaciones" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="Altas, bajas, cambios, cancelaciones, correcciones de caja y restauraciones. Las más nuevas primero." />
+          <TextBlock Text="No hubo operaciones en el período." Classes="secundario" IsVisible="{Binding !HayBitacora}" />
+          <ItemsControl ItemsSource="{Binding Bitacora}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaBitacora">
+                <Grid ColumnDefinitions="150,*" Margin="0,5">
+                  <TextBlock Grid.Column="0" Text="{Binding Fecha}" Classes="secundario" />
+                  <StackPanel Grid.Column="1" Spacing="1">
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                      <Run Text="{Binding Accion}" />
+                      <Run Text=" · " />
+                      <Run Text="{Binding Usuario}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

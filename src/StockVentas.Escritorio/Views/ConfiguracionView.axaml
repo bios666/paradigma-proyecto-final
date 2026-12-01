@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.ConfiguracionView"
+             x:DataType="vm:ConfiguracionViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="Configuración" Classes="titulo" />
+
+      <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Recargos por medio de pago" Classes="subtitulo" />
+          <TextBlock Text="{Binding RecargoActual}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <StackPanel>
+              <TextBlock Text="Tarjeta de crédito (%)" Classes="etiqueta" />
+              <TextBox Text="{Binding NuevoRecargoTexto}" Width="180" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="QR (%)" Classes="etiqueta" />
+              <TextBox Text="{Binding NuevoRecargoQrTexto}" Width="180" />
+            </StackPanel>
+            <Button Content="Guardar recargos" Classes="confirmar" VerticalAlignment="Bottom" Command="{Binding GuardarRecargoCommand}" />
+          </StackPanel>
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="Se suman al total cuando se paga con ese medio. Débito, transferencia, efectivo y cuenta corriente no tienen recargo. Las ventas ya hechas no cambian." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Copias de seguridad" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="El sistema hace una copia por día y otra antes de cerrar cajas, cancelar ventas o corregir cajas. Se guardan las últimas 30." />
+          <TextBlock Text="{Binding CarpetaCopias}" Classes="secundario" TextWrapping="Wrap" />
+          <Button Content="Hacer una copia ahora" Classes="navegar" HorizontalAlignment="Left" Command="{Binding HacerCopiaCommand}" />
+          <TextBlock Text="Todavía no hay copias." Classes="secundario" IsVisible="{Binding !HayCopias}" />
+          <ItemsControl ItemsSource="{Binding Copias}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaCopia">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Restaurar" Classes="peligro" VerticalAlignment="Center"
+                          Command="{Binding RestaurarCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+  <Grid ColumnDefinitions="260,*">
+
+    <!-- ===== Menú vertical (fondo #141223, letras blancas) ===== -->
+    <Border Grid.Column="0" Background="{DynamicResource Oscuro}" Padding="14,18">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Spacing="14" Margin="4,0,0,22">
+          <!-- Empleado (como el dibujo): «Empleado», el nombre y la fecha. La contraseña se la cambia el administrador. -->
+          <StackPanel Spacing="2" IsVisible="{Binding !EsAdministrador}" Margin="0,0,0,24">
+            <TextBlock Text="Empleado" Foreground="White" FontSize="20" FontWeight="Bold" Margin="8,6,0,4" />
+            <TextBlock Text="{Binding NombreUsuario}" Foreground="White" Margin="16,0,0,0" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding FechaHoy}" Foreground="{DynamicResource TextoMenuSecundario}" Margin="16,2,0,0" />
+          </StackPanel>
+
+          <!-- Administrador: nombre y el ícono ⚠️ con el número de advertencias nuevas -->
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding EsAdministrador}">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding NombreUsuario}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Rol}" Foreground="{DynamicResource TextoMenuSecundario}" FontSize="14" />
+            </StackPanel>
+            <Panel Grid.Column="1" IsVisible="{Binding EsAdministrador}" VerticalAlignment="Center">
+              <Button Content="⚠️" Classes="advertencia"
+                      ToolTip.Tip="Advertencias: productos vencidos o por vencer, ventas de productos vencidos e intentos para entrar a la administración"
+                      Command="{Binding ActualizarAdvertenciasCommand}">
+                <Button.Flyout>
+                  <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="advertencias">
+                    <StackPanel Width="480" Spacing="12">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="⚠️ Advertencias" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Marcar como visto" Classes="navegar chico"
+                                IsEnabled="{Binding HayNuevas}" Command="{Binding MarcarComoVistoCommand}" />
+                      </Grid>
+                      <TextBlock Text="{Binding TextoNuevas}" FontWeight="SemiBold" />
+                      <Border Classes="recuadro" Padding="12">
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="{Binding ResumenVencimientos}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding TextoIntentosPermitidos}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                          <TextBlock Text="{Binding ResumenAdvertencias}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                      <TextBlock Text="No hay advertencias." IsVisible="{Binding !HayAdvertencias}" />
+                      <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HayAdvertencias}">
+                        <ItemsControl ItemsSource="{Binding Advertencias}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Advertencia">
+                              <Border Classes="advertenciaItem" Classes.bloqueo="{Binding EsGrave}"
+                                      BorderThickness="1" CornerRadius="6" Padding="10">
+                                <StackPanel Spacing="2">
+                                  <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <Border Grid.Column="1" Classes="nueva" IsVisible="{Binding EsNueva}" VerticalAlignment="Top" Margin="8,0,0,0">
+                                      <TextBlock Text="NUEVA" />
+                                    </Border>
+                                  </Grid>
+                                  <TextBlock Text="{Binding Fecha}" Classes="secundario" />
+                                  <TextBlock Text="{Binding Detalle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Border Classes="insignia" IsVisible="{Binding HayNuevas}" IsHitTestVisible="False"
+                      HorizontalAlignment="Right" VerticalAlignment="Top">
+                <TextBlock Text="{Binding CantidadNuevas}" />
+              </Border>
+            </Panel>
+          </Grid>
+        </StackPanel>
+
+        <Button DockPanel.Dock="Bottom" Classes="salir" Margin="0,4,0,0" Command="{Binding CerrarSesionCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <PathIcon Width="18" Height="18" Foreground="White" Data="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5V3zm6.6 4.6L15.2 9l2 2H9v2h8.2l-2 2 1.4 1.4L21 12l-4.4-4.4z" />
+            <TextBlock Text="Cerrar Sesión" Foreground="White" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <!-- Empleado: abre una segunda ventana para que el administrador inicie su sesión -->
+        <Button DockPanel.Dock="Bottom" Classes="salir" Margin="0,12,0,0" IsVisible="{Binding !EsAdministrador}"
+                ToolTip.Tip="Abre otra ventana para que el administrador inicie su sesión, sin cerrar la tuya"
+                Command="{Binding AbrirAdministracionCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <PathIcon Width="18" Height="18" Foreground="White" Data="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2c-2.5 0-4.7-1.28-6-3.22.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z" />
+            <TextBlock Text="Administrador" Foreground="White" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Menu}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ItemMenu">
+                <Button Content="{Binding Titulo}" Classes="menu" Classes.activo="{Binding EsActivo}"
+                        Command="{Binding ElegirCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- ===== Pantalla elegida ===== -->
+    <ContentControl Grid.Column="1" Content="{Binding Contenido}" MaxWidth="1180" Margin="28,24,28,0" />
+  </Grid>
+</UserControl>

@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.PreciosPromocionesView"
+             x:DataType="vm:PreciosPromocionesViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,18">
+      <Border Classes="barraTitulo" />
+      <TextBlock Text="Precios y promociones" Classes="titulo" FontSize="30" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,12,0,16">
+      <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,20,310">
+      <!-- ===== Lista de productos ===== -->
+      <Border Grid.Column="0" Classes="tarjeta" Padding="16">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="buscador" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="Auto,*">
+              <PathIcon Grid.Column="0" Width="16" Height="16" Foreground="{DynamicResource Oscuro}"
+                        Data="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5 5-1.4 1.4-5-5A6.5 6.5 0 1 1 9.5 3zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+              <TextBox Grid.Column="1" Text="{Binding Busqueda}" Classes="buscador" PlaceholderText="Descripción o Código de Barras" />
+            </Grid>
+          </Border>
+          <Border Classes="tabla">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Background="{DynamicResource Oscuro}" Padding="12,8" CornerRadius="3,3,0,0">
+                <Grid ColumnDefinitions="105,2*,*,125,55,130">
+                  <TextBlock Grid.Column="0" Text="Código" Classes="columna" Foreground="White" />
+                  <TextBlock Grid.Column="1" Text="Nombre" Classes="columna" Foreground="White" />
+                  <TextBlock Grid.Column="2" Text="Categoría" Classes="columna" Foreground="White" />
+                  <TextBlock Grid.Column="3" Text="Precio" Classes="columna" Foreground="White" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="4" Text="Promo" Classes="columna" Foreground="White" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="5" Text="Precio final" Classes="columna" Foreground="White" HorizontalAlignment="Right" />
+                </Grid>
+              </Border>
+              <ListBox ItemsSource="{Binding Filas}" SelectedItem="{Binding Seleccionado}" Classes="tablaPrecios" Background="White">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FilaPrecio">
+                    <Border Classes="renglon">
+                      <Grid ColumnDefinitions="105,2*,*,125,55,130">
+                        <TextBlock Grid.Column="0" Text="{Binding CodigoTexto}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Categoria}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                        <TextBlock Grid.Column="3" Text="{Binding Precio}" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="4" Text="{Binding Promo}" HorizontalAlignment="Right"
+                                   Foreground="{DynamicResource Verde}" FontWeight="SemiBold" IsVisible="{Binding TienePromocion}" />
+                        <TextBlock Grid.Column="4" Text="0" HorizontalAlignment="Right" IsVisible="{Binding !TienePromocion}" />
+                        <TextBlock Grid.Column="5" Text="{Binding PrecioFinal}" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+      </Border>
+
+      <!-- ===== Promoción y ajuste ===== -->
+      <StackPanel Grid.Column="2" Spacing="16">
+        <Border Classes="tarjeta" Padding="18">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Promoción del producto seleccionado" Classes="subtitulo" FontSize="17" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding TextoSeleccionado}" Classes="secundario" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="Descuento (%):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1" Value="{Binding Descuento}" Minimum="0" Maximum="99" Increment="1"
+                             FormatString="0.##" Width="130" />
+            </Grid>
+            <Button Content="Aplicar promoción" Classes="confirmar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding AplicarPromocionCommand}" />
+            <Button Classes="navegar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,8"
+                    Command="{Binding QuitarTodasCommand}">
+              <TextBlock Text="Quitar todas las promociones" TextWrapping="Wrap" TextAlignment="Center" />
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="tarjeta" Padding="18">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Ajuste de precios por categoría" Classes="subtitulo" FontSize="17" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="Auto,12,*">
+              <TextBlock Grid.Column="0" Text="Categoría:" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="2" ItemsSource="{Binding Categorias}" SelectedItem="{Binding Categoria}" HorizontalAlignment="Stretch"
+                        PlaceholderText="Elegí" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="Ajuste (%, ±):" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1" Value="{Binding Ajuste}" Minimum="-99" Maximum="500" Increment="1"
+                             FormatString="0.##" Width="130" />
+            </Grid>
+            <TextBlock Classes="secundario" FontSize="13" TextWrapping="Wrap"
+                       Text="Positivo sube y negativo baja el precio. El costo queda igual y se recalcula el margen." />
+            <Button Content="Aplicar ajuste a la categoría" Classes="confirmar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding AplicarAjusteCommand}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

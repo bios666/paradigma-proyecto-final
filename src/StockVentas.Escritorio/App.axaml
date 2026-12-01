@@ -1,0 +1,41 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             xmlns:v="using:StockVentas.Escritorio.Views"
+             x:Class="StockVentas.Escritorio.App"
+             RequestedThemeVariant="Light">
+
+  <!-- Cada ViewModel se muestra con su vista. -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:PrimerInicioViewModel"><v:PrimerInicioView /></DataTemplate>
+    <DataTemplate DataType="vm:InicioSesionViewModel"><v:InicioSesionView /></DataTemplate>
+    <DataTemplate DataType="vm:LoginViewModel"><v:LoginView /></DataTemplate>
+    <DataTemplate DataType="vm:IngresoAdministradorViewModel"><v:IngresoAdministradorView /></DataTemplate>
+    <DataTemplate DataType="vm:RecuperarViewModel"><v:RecuperarView /></DataTemplate>
+    <DataTemplate DataType="vm:ShellViewModel"><v:ShellView /></DataTemplate>
+    <DataTemplate DataType="vm:InicioViewModel"><v:InicioView /></DataTemplate>
+    <DataTemplate DataType="vm:MiCuentaViewModel"><v:MiCuentaView /></DataTemplate>
+    <DataTemplate DataType="vm:CajaViewModel"><v:CajaView /></DataTemplate>
+    <DataTemplate DataType="vm:CajasViewModel"><v:CajasView /></DataTemplate>
+    <DataTemplate DataType="vm:VentasPantallaViewModel"><v:VentasPantallaView /></DataTemplate>
+    <DataTemplate DataType="vm:NuevaVentaViewModel"><v:NuevaVentaView /></DataTemplate>
+    <DataTemplate DataType="vm:ClientesViewModel"><v:ClientesView /></DataTemplate>
+    <DataTemplate DataType="vm:SalidasViewModel"><v:SalidasView /></DataTemplate>
+    <DataTemplate DataType="vm:VentasViewModel"><v:VentasView /></DataTemplate>
+    <DataTemplate DataType="vm:HistorialViewModel"><v:HistorialView /></DataTemplate>
+    <DataTemplate DataType="vm:ReportesViewModel"><v:ReportesView /></DataTemplate>
+    <DataTemplate DataType="vm:ConfiguracionViewModel"><v:ConfiguracionView /></DataTemplate>
+    <DataTemplate DataType="vm:EmpleadosViewModel"><v:EmpleadosView /></DataTemplate>
+    <DataTemplate DataType="vm:ProductosViewModel"><v:ProductosView /></DataTemplate>
+    <DataTemplate DataType="vm:PreciosPromocionesViewModel"><v:PreciosPromocionesView /></DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#FF3483FA" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://StockVentas.Escritorio/Estilos/Tema.axaml" />
+  </Application.Styles>
+</Application>

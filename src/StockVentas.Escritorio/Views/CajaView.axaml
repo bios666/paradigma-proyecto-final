@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.CajaView"
+             x:DataType="vm:CajaViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" MaxWidth="720" HorizontalAlignment="Center">
+      <TextBlock Text="Mi caja" Classes="titulo" />
+
+      <TextBlock Text="{Binding ResultadoCierre}" FontWeight="SemiBold" Foreground="{DynamicResource Verde}" TextWrapping="Wrap"
+                 IsVisible="{Binding ResultadoCierre, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- Sin caja abierta -->
+      <Border Classes="tarjeta" IsVisible="{Binding !TieneCaja}">
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Titulo}" Classes="subtitulo" />
+          <StackPanel>
+            <TextBlock Text="Monto inicial (el efectivo con el que arrancás)" Classes="etiqueta" />
+            <TextBox Text="{Binding MontoInicialTexto}" Width="260" HorizontalAlignment="Left" />
+          </StackPanel>
+          <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Content="Abrir mi caja" Classes="confirmar" HorizontalAlignment="Left" Command="{Binding AbrirCommand}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Con caja abierta -->
+      <StackPanel Spacing="20" IsVisible="{Binding TieneCaja}">
+        <Border Classes="tarjeta">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding Titulo}" Classes="subtitulo" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Lineas}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LineaSaldo">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <TextBlock Grid.Column="0" Text="{Binding Etiqueta}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Valor}" FontWeight="SemiBold" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Actualizar" Classes="navegar" HorizontalAlignment="Left" Command="{Binding ActualizarCommand}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="tarjeta">
+          <StackPanel Spacing="16">
+            <TextBlock Text="Cerrar la caja" Classes="subtitulo" />
+            <TextBlock Classes="secundario" TextWrapping="Wrap"
+                       Text="Contá el efectivo que hay en la caja y escribilo acá. El sistema te dice si sobra o falta." />
+            <StackPanel>
+              <TextBlock Text="Efectivo contado" Classes="etiqueta" />
+              <TextBox Text="{Binding EfectivoContadoTexto}" Width="260" HorizontalAlignment="Left" />
+            </StackPanel>
+            <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                       IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button Content="Cerrar mi caja" Classes="peligro" HorizontalAlignment="Left" Command="{Binding CerrarCommand}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

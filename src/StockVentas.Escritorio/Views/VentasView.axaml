@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.VentasView"
+             x:DataType="vm:VentasViewModel">
+  <ScrollViewer x:Name="Desplazador">
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="{Binding Titulo}" Classes="subtitulo" />
+
+      <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- Panel de cancelación -->
+      <Border Classes="tarjeta" IsVisible="{Binding Cancelando}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding TituloCancelacion}" Classes="subtitulo" TextWrapping="Wrap" />
+          <StackPanel>
+            <TextBlock Text="Motivo" Classes="etiqueta" />
+            <ComboBox ItemsSource="{Binding Motivos}" SelectedItem="{Binding Motivo}" Width="260">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:OpcionMotivo">
+                  <TextBlock Text="{Binding Nombre}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <TextBlock Text="{Binding Motivo.Explicacion}" Classes="secundario" TextWrapping="Wrap" />
+          <StackPanel>
+            <TextBlock Text="Nota (opcional)" Classes="etiqueta" />
+            <TextBox Text="{Binding Nota}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Content="Cancelar la venta" Classes="peligro" Command="{Binding ConfirmarCancelacionCommand}" />
+            <Button Content="No cancelar" Classes="neutro" Command="{Binding NoCancelarCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding TextoVacio}" Classes="secundario" IsVisible="{Binding !HayVentas}" />
+          <ItemsControl ItemsSource="{Binding Filas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaVenta">
+                <Grid ColumnDefinitions="*,150,140" Margin="0,6">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Estado}" Classes="error" IsVisible="{Binding EstaCancelada}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Ver ticket" Classes="navegar" Margin="0,0,8,0" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}" />
+                  <Button Grid.Column="2" Content="Cancelar" Classes="peligro" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" VerticalAlignment="Center"
+                          IsVisible="{Binding SePuedeCancelar}" Command="{Binding CancelarCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

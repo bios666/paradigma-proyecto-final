@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.EmpleadosView"
+             x:DataType="vm:EmpleadosViewModel">
+  <ScrollViewer x:Name="Desplazador">
+    <StackPanel Spacing="20" Margin="0,0,0,24">
+      <TextBlock Text="Empleados" Classes="titulo" />
+
+      <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- Edición de un empleado -->
+      <Border Classes="tarjeta" IsVisible="{Binding Editando}">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding TituloEdicion}" Classes="subtitulo" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Text="Nombre" Classes="etiqueta" />
+              <TextBox Text="{Binding EditarNombre}" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Text="Apellido" Classes="etiqueta" />
+              <TextBox Text="{Binding EditarApellido}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="0">
+              <TextBlock Text="Usuario para ingresar" Classes="etiqueta" />
+              <TextBox Text="{Binding EditarUsuario}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="2">
+              <TextBlock Text="Contraseña nueva (dejala vacía para no cambiarla)" Classes="etiqueta" TextWrapping="Wrap" />
+              <TextBox Classes="contrasena" Text="{Binding EditarContrasena}" PasswordChar="●" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="0">
+              <TextBlock Text="Horas trabajadas" Classes="etiqueta" />
+              <TextBox Text="{Binding EditarHorasTexto}" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2">
+              <TextBlock Text="Último sueldo pagado" Classes="etiqueta" />
+              <TextBox Text="{Binding EditarSueldoTexto}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="secundario" TextWrapping="Wrap" Text="El DNI no se puede cambiar." />
+          <TextBlock Text="{Binding ErrorEdicion}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding ErrorEdicion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Content="Guardar cambios" Classes="confirmar" Command="{Binding GuardarCambiosCommand}" />
+            <Button Content="Cancelar" Classes="neutro" Command="{Binding CancelarEdicionCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Nuevo empleado" Classes="subtitulo" />
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+            <StackPanel Grid.Row="0" Grid.Column="0">
+              <TextBlock Text="Nombre" Classes="etiqueta" />
+              <TextBox Text="{Binding Nombre}" />
+            </StackPanel>
+            <StackPanel Grid.Row="0" Grid.Column="2">
+              <TextBlock Text="Apellido" Classes="etiqueta" />
+              <TextBox Text="{Binding Apellido}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="0">
+              <TextBlock Text="DNI (solo números)" Classes="etiqueta" />
+              <TextBox Text="{Binding Dni}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="2">
+              <TextBlock Text="Usuario para ingresar" Classes="etiqueta" />
+              <TextBox Text="{Binding Usuario}" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="0">
+              <TextBlock Text="Contraseña (mínimo 6 caracteres)" Classes="etiqueta" />
+              <TextBox Classes="contrasena" Text="{Binding Contrasena}" PasswordChar="●" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Content="Crear empleado" Classes="confirmar" HorizontalAlignment="Left" Command="{Binding CrearCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="tarjeta">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Empleados activos" Classes="subtitulo" />
+          <TextBlock Text="Todavía no hay empleados." Classes="secundario" IsVisible="{Binding !HayEmpleados}" />
+          <ItemsControl ItemsSource="{Binding Filas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaEmpleado">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6">
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding HorasYSueldo}" Classes="secundario" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Editar" Classes="neutro" Command="{Binding EditarCommand}" />
+                    <Button Content="Dar de baja" Classes="peligro" Command="{Binding DarDeBajaCommand}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

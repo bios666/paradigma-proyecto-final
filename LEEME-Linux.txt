@@ -1,0 +1,35 @@
+STOCK Y VENTAS - Cómo usarlo en Linux (64 bits)
+===============================================
+
+Hay dos formas. Usá la que te quede más cómoda.
+
+A) Paquete .deb (Debian, Ubuntu, Linux Mint y derivadas) - recomendado
+----------------------------------------------------------------------
+1. Abrí una terminal en la carpeta donde está el archivo y escribí:
+       sudo apt install ./stockventas_1.0.0_amd64.deb
+   (también se puede abrir el .deb con doble clic si tu sistema tiene un
+   instalador de paquetes, como «Instalador de paquetes GDebi»).
+2. Aparece «Stock y Ventas» en el menú de aplicaciones, con su ícono.
+   Desde la terminal también se abre con:  stockventas
+3. Para desinstalarlo:  sudo apt remove stockventas
+   (los datos NO se borran).
+
+B) Archivo ejecutable único (cualquier Linux de 64 bits)
+-------------------------------------------------------
+1. Copiá el archivo StockVentas a una carpeta, por ejemplo ~/StockVentas.
+2. Si lo copiaste con un pendrive, puede haber perdido el permiso de
+   ejecución. Dáselo una vez:
+       chmod +x StockVentas
+   (o clic derecho > Propiedades > Permisos > «Permitir ejecutar como programa»).
+3. Abrilo con doble clic o desde la terminal:  ./StockVentas
+
+Primer inicio
+-------------
+La primera vez pide crear la contraseña del administrador y guarda el archivo
+credenciales.txt en el Escritorio (con las contraseñas de respaldo). Guardalo
+en un lugar seguro.
+
+Dónde quedan los datos
+----------------------
+En ~/.local/share/StockVentas (carpetas «datos» y «respaldos»). Las dos formas
+de arriba usan los mismos datos, y se puede actualizar el programa sin perder nada.

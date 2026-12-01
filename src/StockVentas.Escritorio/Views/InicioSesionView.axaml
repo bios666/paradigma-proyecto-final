@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.InicioSesionView"
+             x:DataType="vm:InicioSesionViewModel">
+  <!-- Inicio de Sesión: elegir el perfil -->
+  <Border Classes="marcoIngreso" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Classes="tarjetaIngreso">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="0" Margin="0,0,0,10">
+          <TextBlock Text="Inicio de Sesión" Classes="tituloIngreso" />
+          <TextBlock Text="Inicio de Perfil" Classes="subtituloIngreso" />
+        </StackPanel>
+        <StackPanel Spacing="16" Margin="0,8,0,12">
+          <Button Classes="pildora azulIngreso" Command="{Binding AdministradorCommand}"><TextBlock Text="Administrador" /></Button>
+          <Button Classes="pildora verdeIngreso" Command="{Binding EmpleadoCommand}"><TextBlock Text="Empleado" /></Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

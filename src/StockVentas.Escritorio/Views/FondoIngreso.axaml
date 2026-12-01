@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="StockVentas.Escritorio.Views.FondoIngreso"
+             IsHitTestVisible="False">
+  <!-- Fondo de las pantallas de ingreso: azul muy oscuro con franjas diagonales que brillan en un borde -->
+  <Panel ClipToBounds="True">
+    <Panel.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#03111F" />
+        <GradientStop Offset="0.45" Color="#041A2E" />
+        <GradientStop Offset="1" Color="#01060C" />
+      </LinearGradientBrush>
+    </Panel.Background>
+    <Viewbox Stretch="UniformToFill">
+      <Canvas Width="1600" Height="1000" ClipToBounds="True">
+        <Canvas Width="1600" Height="1000" RenderTransformOrigin="50%,50%" RenderTransform="rotate(-50deg)">
+          <Rectangle Canvas.Left="-900" Canvas.Top="-520" Width="3400" Height="260">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#551E6FD9" />
+                <GradientStop Offset="0.08" Color="#2A0B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#70000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="-250" Width="3400" Height="180">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#301E6FD9" />
+                <GradientStop Offset="0.08" Color="#180B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#60000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="-60" Width="3400" Height="300">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#701E6FD9" />
+                <GradientStop Offset="0.08" Color="#380B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#80000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="250" Width="3400" Height="160">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#401E6FD9" />
+                <GradientStop Offset="0.08" Color="#200B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#50000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="420" Width="3400" Height="280">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#901E6FD9" />
+                <GradientStop Offset="0.08" Color="#480B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#90000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="700" Width="3400" Height="220">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#501E6FD9" />
+                <GradientStop Offset="0.08" Color="#280B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#70000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="930" Width="3400" Height="300">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#801E6FD9" />
+                <GradientStop Offset="0.08" Color="#400B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#80000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+          <Rectangle Canvas.Left="-900" Canvas.Top="1240" Width="3400" Height="200">
+            <Rectangle.Fill>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#451E6FD9" />
+                <GradientStop Offset="0.08" Color="#220B3E86" />
+                <GradientStop Offset="0.55" Color="#000A1F3D" />
+                <GradientStop Offset="1" Color="#60000000" />
+              </LinearGradientBrush>
+            </Rectangle.Fill>
+          </Rectangle>
+        </Canvas>
+      </Canvas>
+    </Viewbox>
+  </Panel>
+</UserControl>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>StockVentas.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="StockVentas.Core.Contratos" />
+    <Using Include="StockVentas.Core.Modelos" />
+    <Using Include="StockVentas.Core.Utilidades" />
+    <Using Include="StockVentas.Core.Validaciones" />
+    <Using Include="StockVentas.Core.Seguridad" />
+    <Using Include="System.Text.Json.Serialization" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.SalidasView"
+             x:DataType="vm:SalidasViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="20" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,0,24">
+      <TextBlock Text="Salidas" Classes="titulo" />
+
+      <!-- Sin caja abierta -->
+      <Border Classes="tarjeta" IsVisible="{Binding !HayCaja}">
+        <StackPanel Spacing="16">
+          <TextBlock Text="Para registrar una salida de dinero primero tenés que abrir tu caja." TextWrapping="Wrap" />
+          <Button Content="Ir a mi caja" Classes="navegar" HorizontalAlignment="Left" Command="{Binding IrACajaCommand}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Registrar una salida -->
+      <Border Classes="tarjeta" IsVisible="{Binding HayCaja}">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Registrar una salida de dinero" Classes="subtitulo" />
+          <TextBlock Classes="secundario" TextWrapping="Wrap"
+                     Text="Usalo cuando necesites sacar efectivo de la caja (por ejemplo, para pagarle a un proveedor). Se descuenta del efectivo de tu caja y el administrador lo ve al revisar la caja cerrada." />
+          <Grid ColumnDefinitions="220,16,*">
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Monto" Classes="etiqueta" />
+              <TextBox Text="{Binding MontoTexto}" PlaceholderText="$ 0,00" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Motivo" Classes="etiqueta" />
+              <TextBox Text="{Binding Motivo}" PlaceholderText="Por qué se saca el dinero" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{Binding EfectivoTexto}" Classes="secundario" />
+          <TextBlock Text="{Binding MensajeError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                     IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Content="Registrar salida" Classes="peligro" HorizontalAlignment="Left" Command="{Binding RegistrarCommand}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Salidas de esta caja -->
+      <Border Classes="tarjeta" IsVisible="{Binding HayCaja}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Salidas de esta caja" Classes="subtitulo" />
+          <TextBlock Text="Todavía no registraste salidas de dinero." Classes="secundario" IsVisible="{Binding !HaySalidas}" />
+          <ItemsControl ItemsSource="{Binding Salidas}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilaSalida">
+                <Border Classes="renglon" Padding="0,8">
+                  <Grid ColumnDefinitions="150,*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding Fecha}" Classes="secundario" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Motivo}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="2" Text="{Binding Monto}" FontWeight="SemiBold" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding TotalTexto}" FontWeight="SemiBold" IsVisible="{Binding HaySalidas}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

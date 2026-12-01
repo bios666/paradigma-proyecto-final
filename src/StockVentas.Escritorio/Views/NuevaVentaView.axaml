@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.NuevaVentaView"
+             x:DataType="vm:NuevaVentaViewModel">
+  <Grid>
+    <!-- Sin caja abierta -->
+    <Border Classes="tarjeta" MaxWidth="600" HorizontalAlignment="Left" VerticalAlignment="Top"
+            IsVisible="{Binding !HayCaja}">
+      <StackPanel Spacing="16">
+        <TextBlock Text="Registrar Venta" Classes="subtitulo" />
+        <TextBlock Text="Para vender primero tenés que abrir tu caja." TextWrapping="Wrap" />
+        <Button Content="Ir a mi caja" Classes="navegar" HorizontalAlignment="Left" Command="{Binding IrACajaCommand}" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer x:Name="Desplazador" IsVisible="{Binding HayCaja}">
+      <StackPanel Spacing="16" Margin="0,0,0,24">
+
+        <!-- ============ Detalle: buscar y listar productos ============ -->
+        <Border Classes="marcoVenta">
+          <Border Classes="interiorVenta">
+            <StackPanel>
+              <TextBlock Text="Detalle" Classes="tituloVenta" />
+              <Border Classes="recuadroVenta">
+                <Grid RowDefinitions="Auto,*">
+                  <!-- Buscador con lupa -->
+                  <Border Grid.Row="0" BorderBrush="{DynamicResource Oscuro}" BorderThickness="0,0,0,1" Padding="10,8">
+                    <Border Classes="buscador">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Grid.Column="0" Width="18" Height="18" Foreground="{DynamicResource Oscuro}"
+                                  Data="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5 5-1.4 1.4-5-5A6.5 6.5 0 1 1 9.5 3zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+                        <TextBox Grid.Column="1" x:Name="CajaBusqueda" Text="{Binding Busqueda}" Classes="buscador"
+                                 PlaceholderText="Descripción o Código de Barras">
+                          <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding AgregarPorEnterCommand}" />
+                          </TextBox.KeyBindings>
+                        </TextBox>
+                      </Grid>
+                    </Border>
+                  </Border>
+
+                  <!-- Lista de la venta; encima, las coincidencias y el panel del producto -->
+                  <Grid Grid.Row="1" MinHeight="300">
+                    <StackPanel Margin="16,12" Spacing="2">
+                      <TextBlock Text="Buscá un producto por su descripción o pasá el lector de códigos de barras."
+                                 Classes="secundario" HorizontalAlignment="Center" Margin="0,20,0,0"
+                                 IsVisible="{Binding MostrarAyudaVacia}" />
+                      <Grid ColumnDefinitions="*,100,150,130,118" IsVisible="{Binding HayLineas}" Margin="0,0,0,4">
+                        <TextBlock Grid.Column="0" Text="Producto" Classes="etiquetaVenta" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="Cantidad" Classes="etiquetaVenta" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="Precio unitario" Classes="etiquetaVenta" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="3" Text="Precio x cantidad" Classes="etiquetaVenta" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Lineas}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FilaCarrito">
+                            <Border BorderBrush="#E2E2E6" BorderThickness="0,0,0,1" Padding="0,6">
+                              <Grid ColumnDefinitions="*,100,150,130,118">
+                                <TextBlock Grid.Column="0" Text="{Binding Descripcion}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,0,8,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding CantidadTexto}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding PrecioTexto}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding SubtotalTexto}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                  <Button Content="+1" Classes="navegar chico" Command="{Binding MasCommand}" IsVisible="{Binding PuedeSumarUno}" />
+                                  <Button Content="✕" Classes="peligro chico" ToolTip.Tip="Quitar de la venta" Command="{Binding QuitarCommand}" />
+                                </StackPanel>
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button Content="Vaciar la venta" Classes="enlace" HorizontalAlignment="Right" Margin="0,6,0,0"
+                              IsVisible="{Binding HayLineas}" Command="{Binding VaciarCommand}" />
+                    </StackPanel>
+
+                    <!-- Coincidencias de la búsqueda -->
+                    <Border Classes="sugerencias" Margin="12,6" VerticalAlignment="Top" MaxHeight="330"
+                            IsVisible="{Binding MostrarSugerencias}">
+                      <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Resultados}" Margin="4">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FilaProducto">
+                              <Button Classes="sugerencia" Command="{Binding AgregarCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                  <StackPanel Grid.Column="0" Spacing="1">
+                                    <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Detalle}" Classes="secundario" FontSize="14" />
+                                  </StackPanel>
+                                  <TextBlock Grid.Column="1" Text="{Binding StockTexto}" FontSize="14" VerticalAlignment="Center"
+                                             Margin="12,0,0,0" Classes="secundario" Classes.error="{Binding PocoStock}" />
+                                </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </Border>
+
+                    <!-- Panel con el detalle del producto elegido -->
+                    <Border Classes="panelProducto" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            IsVisible="{Binding PanelAbierto}">
+                      <StackPanel Spacing="8">
+                        <StackPanel>
+                          <TextBlock Text="Producto" Classes="etiquetaVenta" />
+                          <Border Classes="valorVenta"><TextBlock Text="{Binding PanelDescripcion}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" /></Border>
+                        </StackPanel>
+                        <StackPanel>
+                          <TextBlock Text="Precio Unitario" Classes="etiquetaVenta" />
+                          <Border Classes="valorVenta"><TextBlock Text="{Binding PanelPrecioTexto}" /></Border>
+                          <TextBlock Text="{Binding PanelPromocion}" Foreground="{DynamicResource Verde}" FontSize="13" Margin="4,3,0,0"
+                                     IsVisible="{Binding PanelPromocion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,14,*">
+                          <StackPanel Grid.Column="0">
+                            <TextBlock Text="Cantidad" Classes="etiquetaVenta" />
+                            <!-- Solo números; el sufijo fijo «u» o «gr» va adentro, a la derecha del número -->
+                            <TextBox x:Name="CajaCantidad" Text="{Binding CantidadTexto}" Classes="campoVenta" HorizontalContentAlignment="Right"
+                                     PlaceholderText="0">
+                              <TextBox.InnerRightContent>
+                                <TextBlock Text="{Binding SufijoCantidad}" Classes="secundario" VerticalAlignment="Center" Margin="2,0,10,0" />
+                              </TextBox.InnerRightContent>
+                              <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ConfirmarProductoCommand}" />
+                                <KeyBinding Gesture="Escape" Command="{Binding CerrarPanelCommand}" />
+                              </TextBox.KeyBindings>
+                            </TextBox>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2">
+                            <TextBlock Text="Precio por Cantidad" Classes="etiquetaVenta" />
+                            <Border Classes="valorVenta"><TextBlock Text="{Binding PanelTotalTexto}" FontWeight="SemiBold" /></Border>
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding PanelError}" Classes="error"
+                                   IsVisible="{Binding PanelError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Grid ColumnDefinitions="*,12,Auto" Margin="0,4,0,0">
+                          <Button Grid.Column="0" Classes="pildora azulIngreso" Command="{Binding ConfirmarProductoCommand}">
+                            <TextBlock Text="Agregar a la venta" />
+                          </Button>
+                          <Button Grid.Column="2" Content="Cancelar" Classes="neutro" CornerRadius="22" Command="{Binding CerrarPanelCommand}" />
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Border>
+
+        <!-- ============ Pago ============ -->
+        <Border Classes="marcoVenta">
+          <Border Classes="interiorVenta">
+            <StackPanel>
+              <TextBlock Text="Pago" Classes="tituloVenta" />
+              <Border Classes="recuadroVenta" Padding="24,14">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="*,48,*">
+                    <!-- Izquierda: medio de pago y total -->
+                    <StackPanel Grid.Column="0" Spacing="10">
+                      <StackPanel>
+                        <TextBlock Text="Medio de Pago" Classes="etiquetaVenta" />
+                        <ComboBox ItemsSource="{Binding Medios}" SelectedItem="{Binding Medio}" Classes="campoVenta">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OpcionMedio">
+                              <TextBlock Text="{Binding Nombre}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Text="TOTAL" Classes="etiquetaVenta" FontWeight="Bold" />
+                        <Border Classes="valorVenta"><TextBlock Text="{Binding TotalTexto}" FontSize="18" FontWeight="Bold" /></Border>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Derecha: subtotal, entrega y vuelto -->
+                    <StackPanel Grid.Column="2" Spacing="10">
+                      <StackPanel>
+                        <TextBlock Text="Subtotal" Classes="etiquetaVenta" />
+                        <Border Classes="valorVenta"><TextBlock Text="{Binding SubtotalTexto}" /></Border>
+                        <TextBlock Text="{Binding RecargoTexto}" Classes="secundario" FontSize="13" Margin="4,3,0,0"
+                                   IsVisible="{Binding HayRecargo}" />
+                      </StackPanel>
+                      <Grid ColumnDefinitions="*,14,*" IsVisible="{Binding EsEfectivo}">
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="Entrega" Classes="etiquetaVenta" />
+                          <TextBox Text="{Binding MontoRecibidoTexto}" Classes="campoVenta" HorizontalContentAlignment="Right" PlaceholderText="$0,00" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="Vuelto" Classes="etiquetaVenta" />
+                          <Border Classes="valorVenta"><TextBlock Text="{Binding VueltoMonto}" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Cuenta corriente: elegir o crear el cliente -->
+                  <StackPanel Spacing="8" IsVisible="{Binding EsCuentaCorriente}">
+                    <TextBlock Text="Cliente (buscalo por nombre o DNI)" Classes="etiquetaVenta" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding BusquedaCliente}" Classes="campoVenta" />
+                    <ListBox ItemsSource="{Binding Clientes}" SelectedItem="{Binding ClienteElegido}" MaxHeight="180">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilaCliente">
+                          <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding Nombre}" />
+                            <TextBlock Text="{Binding DeudaTexto}" Classes="secundario" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{Binding TextoCliente}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <Expander Header="El cliente no está: crear uno nuevo">
+                      <Grid ColumnDefinitions="*,10,*,10,*,10,Auto" Margin="0,8,0,0">
+                        <TextBox Grid.Column="0" Text="{Binding NuevoNombre}" Classes="campoVenta" PlaceholderText="Nombre" />
+                        <TextBox Grid.Column="2" Text="{Binding NuevoApellido}" Classes="campoVenta" PlaceholderText="Apellido" />
+                        <TextBox Grid.Column="4" Text="{Binding NuevoDni}" Classes="campoVenta" PlaceholderText="DNI (solo números)" />
+                        <Button Grid.Column="6" Content="Crear cliente" Classes="navegar chico" Command="{Binding CrearClienteCommand}" />
+                      </Grid>
+                    </Expander>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center" Margin="0,0,16,0">
+            <TextBlock Text="{Binding MensajeError}" Classes="error"
+                       IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding VueltoTexto}" Classes="error"
+                       IsVisible="{Binding FaltaDinero}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="pildora verdeIngreso" Width="240"
+                  IsEnabled="{Binding HayLineas}" Command="{Binding ConfirmarCommand}">
+            <TextBlock Text="Registrar Venta" />
+          </Button>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

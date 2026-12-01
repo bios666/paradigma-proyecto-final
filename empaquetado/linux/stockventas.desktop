@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Stock y Ventas
+GenericName=Gestión de stock y ventas
+Comment=Sistema de Gestión de Stock y Ventas
+Exec=/opt/stockventas/StockVentas
+Icon=stockventas
+Terminal=false
+Categories=Office;Finance;
+Keywords=stock;ventas;caja;comercio;kiosco;
+StartupNotify=true
+StartupWMClass=StockVentas.Escritorio

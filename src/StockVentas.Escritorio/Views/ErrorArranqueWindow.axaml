@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="/Recursos/icono.png"
+        x:Class="StockVentas.Escritorio.Views.ErrorArranqueWindow"
+        Title="Problema con los datos del sistema"
+        Width="680" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        FontSize="16" Foreground="{DynamicResource Texto}" Background="{DynamicResource FondoApp}">
+  <Border Padding="28">
+    <StackPanel Spacing="18">
+      <TextBlock Text="No se pudieron abrir los datos" Classes="titulo encabezadoError" TextWrapping="Wrap" />
+      <TextBlock x:Name="Mensaje" TextWrapping="Wrap" />
+      <Border Classes="tarjeta" Padding="16">
+        <TextBlock x:Name="Detalle" TextWrapping="Wrap" FontSize="15" />
+      </Border>
+      <TextBlock Classes="secundario"
+                 Text="No se borró ni se modificó nada. Podés restaurar la copia de seguridad más reciente, o cerrar el programa y pedir ayuda." />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+        <Button Content="Cerrar" Classes="neutro" MinWidth="140" Click="Cerrar_Click" />
+        <Button Content="Restaurar la copia más reciente" Classes="confirmar" Click="Restaurar_Click" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

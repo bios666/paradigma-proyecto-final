@@ -1,0 +1,559 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Estilo inspirado en Mercado Libre: barra amarilla arriba, fondo gris claro, tarjetas blancas con sombra suave,
+    botón principal azul, botón secundario celeste, verde para lo que salió bien y rojo para errores.
+  -->
+  <Styles.Resources>
+    <!-- Menú vertical y marco de las pantallas de ingreso -->
+    <SolidColorBrush x:Key="Oscuro" Color="#141223" />
+    <SolidColorBrush x:Key="OscuroClaro" Color="#25223A" />
+    <SolidColorBrush x:Key="TextoMenuSecundario" Color="#B9B8BE" />
+    <!-- Pantallas de ingreso -->
+    <SolidColorBrush x:Key="GrisIngreso" Color="#B9B8BE" />
+    <SolidColorBrush x:Key="AzulIngreso" Color="#3352C0" />
+    <SolidColorBrush x:Key="AzulIngresoOscuro" Color="#2A45A6" />
+    <SolidColorBrush x:Key="VerdeIngreso" Color="#0B7552" />
+    <SolidColorBrush x:Key="VerdeIngresoOscuro" Color="#086043" />
+    <SolidColorBrush x:Key="AzulMarca" Color="#2D3277" />
+    <SolidColorBrush x:Key="FondoApp" Color="#EDEDED" />
+    <SolidColorBrush x:Key="Tarjeta" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FondoSuave" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="BordeSuave" Color="#E6E6E6" />
+    <SolidColorBrush x:Key="BordeCampo" Color="#BFBFBF" />
+    <SolidColorBrush x:Key="Texto" Color="#333333" />
+    <SolidColorBrush x:Key="TextoSecundario" Color="#737373" />
+    <SolidColorBrush x:Key="Azul" Color="#3483FA" />
+    <SolidColorBrush x:Key="AzulOscuro" Color="#2968C8" />
+    <SolidColorBrush x:Key="AzulMuyOscuro" Color="#1F4E96" />
+    <SolidColorBrush x:Key="Celeste" Color="#E3EDFB" />
+    <SolidColorBrush x:Key="CelesteOscuro" Color="#D0E1FA" />
+    <SolidColorBrush x:Key="Verde" Color="#00A650" />
+    <SolidColorBrush x:Key="Rojo" Color="#F23D4F" />
+    <SolidColorBrush x:Key="RojoOscuro" Color="#D12A3C" />
+    <SolidColorBrush x:Key="Gris" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="GrisOscuro" Color="#E2E2E2" />
+  </Styles.Resources>
+
+  <!-- El color de texto general se pone en cada ventana (se hereda); acá no se estilan todos los TextBlock
+       para no pisar el texto de los botones. -->
+
+  <!-- Textos (solo por clase, para no pisar el texto interno de los botones) -->
+  <Style Selector="TextBlock.titulo">
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.subtitulo">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secundario">
+    <Setter Property="Foreground" Value="{DynamicResource TextoSecundario}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.etiqueta">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+  </Style>
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource Rojo}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.codigo">
+    <Setter Property="FontFamily" Value="Consolas, Menlo, DejaVu Sans Mono, monospace" />
+    <Setter Property="FontSize" Value="19" />
+  </Style>
+  <Style Selector="TextBlock.encabezadoInfo"><Setter Property="Foreground" Value="{DynamicResource Texto}" /></Style>
+  <Style Selector="TextBlock.encabezadoError"><Setter Property="Foreground" Value="{DynamicResource Rojo}" /></Style>
+
+  <!-- Campos de texto: borde gris, azul al escribir -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BordeCampo}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#8C8C8C" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Azul}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BordeCampo}" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <!-- Tarjetas blancas con sombra suave -->
+  <Style Selector="Border.tarjeta">
+    <Setter Property="Background" Value="{DynamicResource Tarjeta}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #26000000" />
+  </Style>
+  <Style Selector="Border.recuadro">
+    <Setter Property="Background" Value="{DynamicResource FondoSuave}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <!-- Botones -->
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="24,10" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#1A000000" />
+    <Setter Property="Foreground" Value="#40000000" />
+  </Style>
+
+  <!-- Principal: azul -->
+  <Style Selector="Button.confirmar"><Setter Property="Background" Value="{DynamicResource Azul}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.confirmar:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AzulOscuro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.confirmar:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AzulMuyOscuro}" /><Setter Property="Foreground" Value="White" /></Style>
+
+  <!-- Secundario: celeste con letras azules -->
+  <Style Selector="Button.navegar"><Setter Property="Background" Value="{DynamicResource Celeste}" /><Setter Property="Foreground" Value="{DynamicResource Azul}" /></Style>
+  <Style Selector="Button.navegar:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource CelesteOscuro}" /><Setter Property="Foreground" Value="{DynamicResource Azul}" /></Style>
+  <Style Selector="Button.navegar:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#BCD4F7" /><Setter Property="Foreground" Value="{DynamicResource AzulOscuro}" /></Style>
+
+  <!-- Verde (el perfil «Empleado» del inicio de sesión) -->
+  <Style Selector="Button.verde"><Setter Property="Background" Value="{DynamicResource Verde}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.verde:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#008C44" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.verde:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#007339" /><Setter Property="Foreground" Value="White" /></Style>
+
+  <!-- Encabezado de las pantallas de ingreso: barra azul a la izquierda y el camino recorrido -->
+  <Style Selector="Border.encabezadoIngreso">
+    <Setter Property="BorderBrush" Value="{DynamicResource AzulMarca}" />
+    <Setter Property="BorderThickness" Value="4,0,0,0" />
+    <Setter Property="Padding" Value="14,2,0,2" />
+  </Style>
+  <Style Selector="TextBlock.camino">
+    <Setter Property="Foreground" Value="{DynamicResource Azul}" />
+    <Setter Property="FontSize" Value="15" />
+  </Style>
+
+  <!-- Neutro: gris claro -->
+  <Style Selector="Button.neutro"><Setter Property="Background" Value="{DynamicResource Gris}" /><Setter Property="Foreground" Value="{DynamicResource Texto}" /></Style>
+  <Style Selector="Button.neutro:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GrisOscuro}" /><Setter Property="Foreground" Value="{DynamicResource Texto}" /></Style>
+  <Style Selector="Button.neutro:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#D4D4D4" /><Setter Property="Foreground" Value="{DynamicResource Texto}" /></Style>
+
+  <!-- Peligro: rojo (dar de baja, cancelar ventas, restaurar) -->
+  <Style Selector="Button.peligro"><Setter Property="Background" Value="{DynamicResource Rojo}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.peligro:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource RojoOscuro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.peligro:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#A91F2F" /><Setter Property="Foreground" Value="White" /></Style>
+
+  <!-- Enlace: texto azul -->
+  <Style Selector="Button.enlace">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Azul}" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="FontSize" Value="15" />
+  </Style>
+  <Style Selector="Button.enlace:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Celeste}" /><Setter Property="Foreground" Value="{DynamicResource AzulOscuro}" /></Style>
+
+  <!-- Botón chico (dentro de paneles) -->
+  <Style Selector="Button.chico">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="14,6" />
+  </Style>
+
+  <!-- ===== Menú vertical (fondo #141223, letras blancas) ===== -->
+
+  <Style Selector="Button.menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+  <Style Selector="Button.menu:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource OscuroClaro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.menu:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#302C4A" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.menu.activo"><Setter Property="Background" Value="{DynamicResource FondoApp}" /><Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" /><Setter Property="FontWeight" Value="Bold" /><Setter Property="FontSize" Value="17" /><Setter Property="MinHeight" Value="52" /><Setter Property="CornerRadius" Value="12" /></Style>
+  <Style Selector="Button.menu.activo:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource FondoApp}" /><Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" /></Style>
+  <Style Selector="Button.menu.activo:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#DCDCDC" /><Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" /></Style>
+
+  <!-- «Empleado ▾» y «Cerrar Sesión» del menú: texto blanco, sin fondo -->
+  <Style Selector="Button.perfil">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.perfil:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource OscuroClaro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.salir">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.salir:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource OscuroClaro}" /><Setter Property="Foreground" Value="White" /></Style>
+
+  <!-- Botones de texto del menú (Cerrar sesión) -->
+  <Style Selector="Button.barra">
+    <Setter Property="Background" Value="{DynamicResource OscuroClaro}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+  <Style Selector="Button.barra:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#302C4A" /><Setter Property="Foreground" Value="White" /></Style>
+
+  <!-- Ícono ⚠️ de advertencias, con su número en rojo -->
+  <Style Selector="Button.advertencia">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+  <Style Selector="Button.advertencia:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource OscuroClaro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Border.insignia">
+    <Setter Property="Background" Value="{DynamicResource Rojo}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="5,0" />
+  </Style>
+  <Style Selector="Border.insignia > TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Renglones del panel de advertencias -->
+  <Style Selector="Border.advertenciaItem"><Setter Property="Background" Value="#FFF9E0" /><Setter Property="BorderBrush" Value="#F5CF4C" /></Style>
+  <Style Selector="Border.advertenciaItem.bloqueo"><Setter Property="Background" Value="#FFF0F1" /><Setter Property="BorderBrush" Value="#F7A1AB" /></Style>
+  <Style Selector="Border.nueva">
+    <Setter Property="Background" Value="{DynamicResource Azul}" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="6,1" />
+  </Style>
+  <Style Selector="Border.nueva > TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- ===== Pantallas de ingreso ===== -->
+  <Style Selector="Border.marcoIngreso">
+    <Setter Property="Background" Value="{DynamicResource Oscuro}" />
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="BoxShadow" Value="0 8 30 0 #80000000" />
+  </Style>
+  <Style Selector="Border.tarjetaIngreso">
+    <Setter Property="Background" Value="{DynamicResource GrisIngreso}" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="28,22" />
+  </Style>
+  <Style Selector="TextBlock.tituloIngreso">
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.subtituloIngreso">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.textoIngreso">
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.errorIngreso">
+    <Setter Property="Foreground" Value="#B0001E" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <!-- Campos redondeados con el texto de ayuda adentro -->
+  <Style Selector="TextBox.pildora">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Padding" Value="20,8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="PlaceholderForeground" Value="#26233A" />
+  </Style>
+  <Style Selector="TextBox.pildora:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#20FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+  </Style>
+  <Style Selector="TextBox.pildora:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#35FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AzulIngreso}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Botones redondeados, letras blancas con sombra -->
+  <Style Selector="Button.pildora">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.pildora > TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Effect" Value="drop-shadow(0 1 2 #CC000000)" />
+  </Style>
+  <Style Selector="Button.pildora.azulIngreso"><Setter Property="Background" Value="{DynamicResource AzulIngreso}" /></Style>
+  <Style Selector="Button.pildora.azulIngreso:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AzulIngresoOscuro}" /></Style>
+  <Style Selector="Button.pildora.verdeIngreso"><Setter Property="Background" Value="{DynamicResource VerdeIngreso}" /></Style>
+  <Style Selector="Button.pildora.verdeIngreso:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource VerdeIngresoOscuro}" /></Style>
+
+  <!-- Enlaces azules (Olvidé la Contraseña, ← Atrás) -->
+  <Style Selector="Button.enlaceIngreso">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="6,2" />
+  </Style>
+  <Style Selector="Button.enlaceIngreso:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#20FFFFFF" /><Setter Property="Foreground" Value="{DynamicResource AzulIngresoOscuro}" /></Style>
+
+  <!-- ===== Pantalla «Ventas» (como el dibujo) ===== -->
+  <!-- Pestañas: Registrar Venta / Historial de Ventas / Cancelar Venta -->
+  <Style Selector="Button.pestana">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="20,4" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.pestana:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#14000000" /><Setter Property="Foreground" Value="{DynamicResource Oscuro}" /><Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" /></Style>
+  <Style Selector="Button.pestana.activa"><Setter Property="Background" Value="{DynamicResource AzulIngreso}" /><Setter Property="Foreground" Value="White" /><Setter Property="BorderBrush" Value="{DynamicResource AzulIngreso}" /></Style>
+  <Style Selector="Button.pestana.activa:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AzulIngresoOscuro}" /><Setter Property="Foreground" Value="White" /><Setter Property="BorderBrush" Value="{DynamicResource AzulIngresoOscuro}" /></Style>
+
+  <!-- Tarjeta con marco oscuro grueso y adentro un recuadro con borde fino -->
+  <Style Selector="Border.marcoVenta">
+    <Setter Property="Background" Value="{DynamicResource Oscuro}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="Border.interiorVenta">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="18,12,18,16" />
+  </Style>
+  <Style Selector="Border.recuadroVenta">
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.tituloVenta">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="TextBlock.etiquetaVenta">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+    <Setter Property="Margin" Value="4,0,0,3" />
+  </Style>
+
+  <!-- Barra de búsqueda gris con lupa -->
+  <Style Selector="Border.buscador">
+    <Setter Property="Background" Value="#DCDCDE" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="TextBox.buscador">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="PlaceholderForeground" Value="#3A3750" />
+  </Style>
+  <Style Selector="TextBox.buscador:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="TextBox.buscador:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+
+  <!-- Campos redondeados de la venta (cantidad, entrega) y valores calculados -->
+  <Style Selector="TextBox.campoVenta">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+  </Style>
+  <Style Selector="ComboBox.campoVenta">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Border.valorVenta">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="14,4" />
+  </Style>
+  <Style Selector="Border.valorVenta > TextBlock">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+  </Style>
+
+  <!-- Panel flotante con el detalle del producto, y lista de coincidencias -->
+  <Style Selector="Border.panelProducto">
+    <Setter Property="Background" Value="#ECECEE" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="18,14" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #59000000" />
+  </Style>
+  <Style Selector="Border.sugerencias">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderBrush" Value="#D0D0D4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 6 18 0 #33000000" />
+  </Style>
+  <Style Selector="Button.sugerencia">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Button.sugerencia:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Celeste}" /></Style>
+  <Style Selector="Button.sugerencia:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Opacity" Value="0.55" /></Style>
+
+  <!-- ===== Pantallas «Productos» y «Precios y promociones» (como los dibujos) ===== -->
+  <!-- Barrita oscura a la izquierda del título -->
+  <Style Selector="Border.barraTitulo">
+    <Setter Property="Width" Value="6" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{DynamicResource Oscuro}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- Buscador blanco junto al título -->
+  <Style Selector="Border.buscadorBlanco">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="14,2" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #1F000000" />
+  </Style>
+  <!-- Tabla: títulos de las columnas y renglones -->
+  <Style Selector="TextBlock.columna">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Oscuro}" />
+  </Style>
+  <Style Selector="Border.tabla">
+    <Setter Property="BorderBrush" Value="{DynamicResource Oscuro}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Border.renglon">
+    <Setter Property="BorderBrush" Value="#E2E2E6" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="12,7" />
+  </Style>
+  <!-- Botón grande de abajo a la derecha (Dar de Alta, Confirmar Modificación, Confirmar Restock…) -->
+  <Style Selector="Button.accionFinal">
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="26,4" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+  <Style Selector="Button.accionFinal.verdeOscuro"><Setter Property="Background" Value="{DynamicResource VerdeIngreso}" /><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="Button.accionFinal.verdeOscuro:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource VerdeIngresoOscuro}" /><Setter Property="Foreground" Value="White" /></Style>
+  <!-- Lista de precios y promociones: renglón elegido -->
+  <Style Selector="ListBox.tablaPrecios ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="ListBox.tablaPrecios ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Celeste}" /></Style>
+
+  <!-- ===== Contraseñas: un ojo al final del campo; con un clic se ve la contraseña sin censura y con otro se oculta ===== -->
+  <Style Selector="TextBox.contrasena">
+    <Setter Property="InnerRightContent">
+      <Template>
+        <ToggleButton Classes="ojo" Focusable="False" ToolTip.Tip="Mostrar u ocultar la contraseña"
+                      IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}">
+          <Panel>
+            <PathIcon Classes="abierto" Width="20" Height="20"
+                      Data="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+            <PathIcon Classes="tachado" Width="20" Height="20"
+                      Data="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" />
+          </Panel>
+        </ToggleButton>
+      </Template>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.ojo">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,0,10,0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="#6B6A75" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.ojo:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Oscuro}" /></Style>
+  <Style Selector="ToggleButton.ojo:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Oscuro}" /></Style>
+  <Style Selector="ToggleButton.ojo:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource AzulIngreso}" /></Style>
+  <Style Selector="ToggleButton.ojo:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource AzulIngresoOscuro}" /></Style>
+  <Style Selector="ToggleButton.ojo PathIcon.tachado"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="ToggleButton.ojo:checked PathIcon.tachado"><Setter Property="IsVisible" Value="True" /></Style>
+  <Style Selector="ToggleButton.ojo:checked PathIcon.abierto"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- Recuadro de «⚠️ Advertencias»: más ancho que el de Fluent (456) para que el contenido de 480 entre entero -->
+  <Style Selector="FlyoutPresenter.advertencias">
+    <Setter Property="MaxWidth" Value="540" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+</Styles>

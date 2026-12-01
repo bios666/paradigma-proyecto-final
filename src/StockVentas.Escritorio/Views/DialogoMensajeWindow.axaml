@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="/Recursos/icono.png"
+        x:Class="StockVentas.Escritorio.Views.DialogoMensajeWindow"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontSize="16" Foreground="{DynamicResource Texto}" Background="{DynamicResource Tarjeta}">
+  <Border Padding="28">
+    <StackPanel Spacing="22">
+      <TextBlock x:Name="Encabezado" Classes="titulo" TextWrapping="Wrap" />
+      <TextBlock x:Name="Cuerpo" TextWrapping="Wrap" FontSize="18" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+        <Button x:Name="BotonCancelar" Classes="neutro" MinWidth="140" IsVisible="False" Click="Cancelar_Click" />
+        <Button x:Name="BotonAceptar" MinWidth="140" IsDefault="True" Click="Aceptar_Click" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

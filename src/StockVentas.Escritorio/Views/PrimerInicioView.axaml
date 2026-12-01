@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             x:Class="StockVentas.Escritorio.Views.PrimerInicioView"
+             x:DataType="vm:PrimerInicioViewModel">
+  <ScrollViewer>
+    <Border Classes="marcoIngreso" Width="580" Margin="0,32" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Classes="tarjetaIngreso">
+      <StackPanel Spacing="18">
+
+        <!-- Paso 1: datos del administrador -->
+        <StackPanel Spacing="18" IsVisible="{Binding !MostrandoCredenciales}">
+          <StackPanel Spacing="4">
+            <TextBlock Text="¡Bienvenido!" Classes="tituloIngreso" />
+            <TextBlock Classes="textoIngreso"
+                       Text="Es la primera vez que se abre el sistema. Elegí la contraseña del administrador: se pide una sola vez y con ella vas a entrar a la administración." />
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Text="Contraseña del administrador (mínimo 6 caracteres)" Classes="etiqueta textoIngreso" />
+            <TextBox Text="{Binding Contrasena}" Classes="pildora contrasena" PasswordChar="●" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding MensajeError}" Classes="errorIngreso" IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <Button Classes="pildora verdeIngreso" Command="{Binding CrearCuentaCommand}" IsEnabled="{Binding !Ocupado}">
+            <TextBlock Text="Guardar contraseña del administrador" />
+          </Button>
+        </StackPanel>
+
+        <!-- Paso 2: contraseñas de respaldo y archivo de credenciales -->
+        <StackPanel Spacing="18" IsVisible="{Binding MostrandoCredenciales}">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Contraseña guardada" Classes="tituloIngreso" />
+            <TextBlock Classes="textoIngreso"
+                       Text="Estas contraseñas de respaldo te permiten volver a entrar si olvidás tu contraseña. Se pueden usar todas las veces que haga falta." />
+          </StackPanel>
+
+          <Border Classes="recuadro" Background="#E4E3E8">
+            <ItemsControl ItemsSource="{Binding Codigos}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" Classes="codigo" Margin="0,3" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <TextBlock Classes="textoIngreso"
+                     Text="Tu contraseña y estas contraseñas de respaldo se guardaron solas en el archivo credenciales.txt del Escritorio. Quien lea el archivo puede entrar como administrador, así que cuidalo." />
+          <TextBlock Text="{Binding ArchivoGuardado}" Classes="textoIngreso" IsVisible="{Binding ArchivoGuardado, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <CheckBox IsChecked="{Binding ConfirmoGuardado}" Content="Ya guardé el archivo o anoté mis contraseñas de respaldo" />
+
+          <Button Classes="pildora verdeIngreso" Command="{Binding ContinuarCommand}"><TextBlock Text="Continuar" /></Button>
+        </StackPanel>
+
+      </StackPanel>
+    </Border>
+    </Border>
+  </ScrollViewer>
+</UserControl>
