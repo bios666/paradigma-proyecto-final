@@ -44,6 +44,11 @@ public class Venta : IMostrable
 
     public bool EstaConfirmada => NumeroVenta > 0;
     public bool EstaCancelada => Cancelacion != null;
+
+    /// <summary>
+    /// ¿Lleva comprobante de pago? Las ventas en cuenta corriente no: el cliente no pagó, solo sumó deuda.
+    /// </summary>
+    public bool TieneComprobante => MedioPago != MedioPago.CuentaCorriente;
     public decimal Subtotal => Calculo.Redondear(_productos.Sum(l => l.Subtotal));
     public decimal Total => Subtotal + Recargo;
     public decimal? Vuelto => MontoRecibido is { } recibido ? recibido - Total : null;

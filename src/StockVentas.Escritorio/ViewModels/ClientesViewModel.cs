@@ -3,9 +3,10 @@ using StockVentas.Escritorio.Soporte;
 namespace StockVentas.Escritorio.ViewModels;
 
 /// <summary>
-/// Clientes y cuenta corriente. Todos dan de alta clientes. El empleado cobra pagos (entran como efectivo en
-/// su caja, así que tiene que tenerla abierta); el administrador no tiene caja, pero carga compras a mano,
-/// las anula y da de baja a clientes sin deuda.
+/// Clientes y cuenta corriente. Solo el administrador da de alta clientes (abre la cuenta corriente). El empleado
+/// solo cambia la deuda: cobra entregas de dinero, que entran como efectivo en su caja (tiene que tenerla abierta).
+/// El administrador también registra entregas (no tiene caja: solo baja la deuda), carga compras a mano, las anula
+/// y da de baja a clientes sin deuda.
 /// Cada botón le envía un mensaje al <see cref="Comercio"/>; la pantalla no calcula deudas.
 /// </summary>
 public partial class ClientesViewModel : ViewModelBase
@@ -19,6 +20,10 @@ public partial class ClientesViewModel : ViewModelBase
 
     /// <summary>El empleado la ve como «Cuentas Corrientes»; el administrador, como «Clientes».</summary>
     public string Titulo { get; }
+
+    /// <summary>El empleado cobra y el dinero entra en su caja; el administrador registra la entrega (no tiene caja).</summary>
+    public string EtiquetaPago { get; }
+    public string TextoBotonPago { get; }
 
     [ObservableProperty] private string _busqueda = string.Empty;
     [ObservableProperty] private bool _hayClientes;
@@ -45,6 +50,10 @@ public partial class ClientesViewModel : ViewModelBase
         var usuario = contexto.Sesion.Usuario!;
         EsAdministrador = usuario.EsAdministrador;
         Titulo = EsAdministrador ? "Clientes" : "Cuentas Corrientes";
+        EtiquetaPago = EsAdministrador
+            ? "Registrar una entrega de dinero (se resta de la deuda; no entra en ninguna caja)"
+            : "Cobrar una entrega de dinero (se resta de la deuda y entra como efectivo en tu caja)";
+        TextoBotonPago = EsAdministrador ? "Registrar entrega" : "Cobrar";
         Actualizar();
     }
 
@@ -122,7 +131,7 @@ public partial class ClientesViewModel : ViewModelBase
         if (_dniElegido is not { } dni) return;
         if (!Entradas.TryMonto(MontoPagoTexto, out var monto))
         {
-            MensajeError = "Escribí cuánto pagó el cliente, con números (por ejemplo 2500).";
+            MensajeError = "Escribí cuánto dinero entregó el cliente, con números (por ejemplo 2500).";
             return;
         }
 
@@ -130,7 +139,11 @@ public partial class ClientesViewModel : ViewModelBase
         Contexto.Servicios.Ejecutar(c => c.RegistrarPago(usuario, dni, monto));
 
         MontoPagoTexto = string.Empty;
-        MensajeOk = $"Se cobró {Formato.Moneda(monto)}. Entró como efectivo en tu caja.";
+        var deuda = Comercio.BuscarCliente(dni)?.Deuda ?? 0;
+        var queda = deuda > 0 ? $"Ahora debe {Formato.Moneda(deuda)}." : "Ya no debe nada.";
+        MensajeOk = EsAdministrador
+            ? $"Se registró la entrega de {Formato.Moneda(monto)}. {queda}"
+            : $"Se cobró {Formato.Moneda(monto)}. Entró como efectivo en tu caja. {queda}";
         Actualizar();
         await Task.CompletedTask;
     });

@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json.Nodes;
 using StockVentas.Infrastructure.Almacenamiento;
 
 namespace StockVentas.Tests.Logica;
@@ -22,6 +24,44 @@ public class SeguridadTests
         var e = new Entorno();
         var empleado = e.NuevoEmpleado();
         Assert.Same(empleado, e.Comercio.IniciarSesion(" JUAN ", "clave123"));
+    }
+
+    [Fact]
+    public void La_contrasena_no_distingue_mayusculas_de_minusculas()
+    {
+        var e = new Entorno();
+        var empleado = e.Comercio.AnadirEmpleado(e.Admin, new DatosEmpleado("Juan", "Pérez", 30111222, "juan", "Clave123"));
+
+        Assert.Same(empleado, e.Comercio.IniciarSesion("juan", "clave123"));
+        Assert.Same(empleado, e.Comercio.IniciarSesion("juan", "CLAVE123"));
+        Assert.Same(empleado, e.Comercio.IniciarSesion("juan", "Clave123"));
+        Assert.Throws<ReglaNegocioException>(() => e.Comercio.IniciarSesion("juan", "clave124"));
+
+        // También la del administrador.
+        Assert.Same(e.Admin, e.Comercio.IniciarSesionAdministrador(Entorno.ContrasenaAdmin.ToUpperInvariant()));
+    }
+
+    [Fact]
+    public void Una_contrasena_guardada_por_la_version_anterior_se_actualiza_al_entrar()
+    {
+        var e = new Entorno();
+        e.Comercio.AnadirEmpleado(e.Admin, new DatosEmpleado("Juan", "Pérez", 30111222, "juan", "otra123"));
+
+        // Así guardaba la versión anterior: el hash de la contraseña tal como se escribió, sin la marca nueva.
+        var json = JsonNode.Parse(JsonSerializer.Serialize(e.Comercio, RepositorioJson.Opciones))!;
+        var guardado = json["Empleados"]!.AsArray().Single(x => (int)x!["Dni"]! == 30111222)!;
+        guardado["ContrasenaHash"] = e.Hasher.Hashear("Clave123");
+        guardado.AsObject().Remove("ContrasenaSinMayusculas");
+        var comercio = RepositorioJson.Leer(Encoding.UTF8.GetBytes(json.ToJsonString()));
+        comercio.Conectar(e.Reloj, e.Hasher, e.Respaldo);
+
+        // Hasta entrar con ella, solo sirve tal como se escribió…
+        Assert.Throws<ReglaNegocioException>(() => comercio.IniciarSesion("juan", "clave123"));
+        comercio.IniciarSesion("juan", "Clave123");
+
+        // …y desde ahí, con mayúsculas o minúsculas.
+        Assert.NotNull(comercio.IniciarSesion("juan", "clave123"));
+        Assert.NotNull(comercio.IniciarSesion("juan", "CLAVE123"));
     }
 
     [Fact]

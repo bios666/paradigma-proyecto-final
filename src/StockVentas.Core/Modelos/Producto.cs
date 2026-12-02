@@ -40,7 +40,11 @@ public class Producto : IBuscable, IMostrable
     /// <summary>Con cuántos días de anticipación se quiere el aviso de que va a vencer.</summary>
     [JsonInclude] public int DiasAvisoVencimiento { get; private set; } = ReglasSistema.DiasAvisoVencimientoInicial;
 
-    [JsonInclude] public int UmbralPocoStock { get; private set; } = ReglasSistema.UmbralPocoStockInicial;
+    /// <summary>
+    /// Stock mínimo: cuando el stock llega a esta cantidad (o menos) se avisa al administrador (⚠️ Advertencias).
+    /// En unidades (número entero) o en kg, según la unidad de medida.
+    /// </summary>
+    [JsonInclude] public decimal UmbralPocoStock { get; private set; } = ReglasSistema.UmbralPocoStockInicial;
     [JsonInclude] public bool Activo { get; private set; } = true;
 
     [JsonConstructor]
@@ -77,6 +81,12 @@ public class Producto : IBuscable, IMostrable
         cantidad > 0 && (SeVendePorPeso || cantidad == decimal.Truncate(cantidad));
 
     public bool TienePocoStock => Cantidad <= UmbralPocoStock;
+
+    /// <summary>
+    /// Identifica el aviso de stock de este producto («poco stock» o «sin stock»). Si se queda sin stock es otro aviso:
+    /// el administrador lo vuelve a ver como nuevo.
+    /// </summary>
+    public string ClaveAvisoStock => $"{(Cantidad <= 0 ? "sin-stock" : "poco-stock")}:{Codigo}";
 
     // ---- Vencimiento: el producto sabe responder sobre su propia fecha ----
 
@@ -135,7 +145,9 @@ public class Producto : IBuscable, IMostrable
         Validador.MontoPositivo(datos.PrecioCosto, "El precio de costo");
         Validador.MontoPositivo(datos.MargenGanancia, "El margen de ganancia");
         if (datos.UmbralPocoStock < 0)
-            throw new ReglaNegocioException("El aviso de poco stock no puede ser negativo.");
+            throw new ReglaNegocioException("El stock mínimo no puede ser negativo.");
+        if (datos.UnidadMedida == UnidadMedida.Unidad && datos.UmbralPocoStock != decimal.Truncate(datos.UmbralPocoStock))
+            throw new ReglaNegocioException("El stock mínimo de un producto que se vende por unidad tiene que ser un número entero.");
         if (datos.DiasAvisoVencimiento is < 0 or > 3650)
             throw new ReglaNegocioException("Los días de aviso antes del vencimiento tienen que ser entre 0 y 3650.");
         if (datos.UnidadMedida == UnidadMedida.Unidad && Cantidad != decimal.Truncate(Cantidad))

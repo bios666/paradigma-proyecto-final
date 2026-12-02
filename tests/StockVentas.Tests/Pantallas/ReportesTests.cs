@@ -100,10 +100,10 @@ public class ReportesTests
         var yerba = Producto(e, "Yerba", 1000m, 10);
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
-        var cliente = e.Servicios.Ejecutar(c => c.AnadirCliente(juan, "Ana", "López", 20111222));
+        var cliente = e.Servicios.Ejecutar(c => c.AnadirCliente(e.Admin, "Ana", "López", 20111222));
         var carrito = e.Servicios.Comercio.NuevaVenta(juan);
         carrito.AnadirProducto(e.Servicios.Comercio.BuscarProducto(yerba.Codigo)!, 1);
-        var venta = e.Servicios.Ejecutar(c => c.ConfirmarVenta(juan, carrito, MedioPago.CuentaCorriente, cliente.Dni));
+        var venta = e.Servicios.Ejecutar(c => c.ConfirmarVenta(juan, carrito, MedioPago.Transferencia, cliente.Dni));
 
         var ticket = e.Servicios.Comercio.TicketVenta(venta.NumeroVenta);
 
@@ -112,6 +112,28 @@ public class ReportesTests
         Assert.DoesNotContain("Juan Pérez", ticket);
         Assert.DoesNotContain("Ana López", ticket);
         Assert.Contains("TOTAL", ticket);
-        Assert.Contains("Cuenta corriente", ticket); // el medio de pago sí aparece
+        Assert.Contains("Transferencia", ticket); // el medio de pago sí aparece
+    }
+
+    [Fact]
+    public async Task Una_venta_en_cuenta_corriente_no_tiene_comprobante_de_pago()
+    {
+        using var e = new EntornoPantallas();
+        var yerba = Producto(e, "Yerba", 1000m, 10);
+        var juan = e.CrearEmpleado();
+        await e.AbrirCajaDe(juan);
+        var cliente = e.Servicios.Ejecutar(c => c.AnadirCliente(e.Admin, "Ana", "López", 20111222));
+        var carrito = e.Servicios.Comercio.NuevaVenta(juan);
+        carrito.AnadirProducto(e.Servicios.Comercio.BuscarProducto(yerba.Codigo)!, 1);
+        var venta = e.Servicios.Ejecutar(c => c.ConfirmarVenta(juan, carrito, MedioPago.CuentaCorriente, cliente.Dni));
+
+        Assert.False(venta.TieneComprobante);
+        var ex = Assert.Throws<ReglaNegocioException>(() => e.Servicios.Comercio.TicketVenta(venta.NumeroVenta));
+        Assert.Contains("no generan comprobante", ex.Message);
+
+        // El administrador tampoco ve «Ver ticket» en el historial.
+        e.EntrarComo(e.Admin);
+        var historial = new HistorialViewModel(e.Contexto);
+        Assert.False(Assert.Single(historial.Filas).TieneTicket);
     }
 }

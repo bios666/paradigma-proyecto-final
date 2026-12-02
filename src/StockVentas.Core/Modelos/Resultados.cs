@@ -9,8 +9,7 @@ public sealed record CredencialesGeneradas(string Contrasena, IReadOnlyList<stri
 public sealed record DatosEmpleado(string Nombre, string Apellido, int Dni, string Usuario, string Contrasena);
 
 /// <summary>Cambios de un empleado. El DNI no cambia (es su identidad). La contraseña nueva es opcional.</summary>
-public sealed record CambiosEmpleado(
-    string Nombre, string Apellido, string Usuario, decimal HorasTrabajadas, decimal Sueldo, string? ContrasenaNueva = null);
+public sealed record CambiosEmpleado(string Nombre, string Apellido, string Usuario, string? ContrasenaNueva = null);
 
 public sealed record DatosProducto(
     string Descripcion,
@@ -19,7 +18,7 @@ public sealed record DatosProducto(
     decimal PrecioCosto,
     decimal MargenGanancia,
     string? CodigoBarras = null,
-    int UmbralPocoStock = ReglasSistema.UmbralPocoStockInicial,
+    decimal UmbralPocoStock = ReglasSistema.UmbralPocoStockInicial,
     decimal CantidadInicial = 0,
     string Marca = "",
     DateTime? FechaVencimiento = null,

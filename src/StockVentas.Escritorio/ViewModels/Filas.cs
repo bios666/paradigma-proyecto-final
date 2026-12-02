@@ -90,7 +90,6 @@ public partial class FilaEmpleado : ObservableObject
     public int Dni { get; }
     public string Nombre { get; }
     public string Detalle { get; }
-    public string HorasYSueldo { get; }
 
     public FilaEmpleado(Empleado empleado, bool cajaAbierta, Func<FilaEmpleado, Task> baja, Func<FilaEmpleado, Task> editar)
     {
@@ -99,7 +98,6 @@ public partial class FilaEmpleado : ObservableObject
         Dni = empleado.Dni;
         Nombre = empleado.NombreCompleto;
         Detalle = $"DNI {empleado.Dni} · Usuario: {empleado.Usuario}" + (cajaAbierta ? " · Caja abierta" : string.Empty);
-        HorasYSueldo = $"Horas trabajadas: {Formato.NumeroEditable(empleado.HorasTrabajadas)} · Último sueldo: {Formato.Moneda(empleado.Sueldo)}";
     }
 
     [RelayCommand]
@@ -211,7 +209,7 @@ public partial class FilaCajaCerrada : ObservableObject
     /// <summary>«la caja de Juancho Peralta del 24/11/2026 18:42» (para los mensajes, sin número de caja).</summary>
     public string Descripcion { get; }
 
-    /// <summary>Motivo de la última corrección (cada corrección nueva lo reemplaza).</summary>
+    /// <summary>La última corrección: qué monto se corrigió y cómo quedó, y el motivo (cada corrección nueva la reemplaza).</summary>
     public string Correccion { get; }
     public bool HayCorreccion => Correccion.Length > 0;
 
@@ -226,7 +224,9 @@ public partial class FilaCajaCerrada : ObservableObject
         Fechas = $"{empleado} · cerrada el {Formato.Fecha(caja.FechaCierre!.Value)}";
         Descripcion = $"la caja de {empleado} del {Formato.Fecha(caja.FechaApertura)}";
         Correccion = caja.MotivoCorreccion is { } motivoCorreccion
-            ? $"Corregida el {Formato.Fecha(caja.FechaCorreccion ?? caja.FechaCierre.Value)}. Motivo: {motivoCorreccion}"
+            ? $"Corregida el {Formato.Fecha(caja.FechaCorreccion ?? caja.FechaCierre.Value)}." +
+              (DetalleCorreccion(caja) is { Length: > 0 } detalle ? "\n" + detalle : "") +
+              $"\nMotivo: {motivoCorreccion}"
             : string.Empty;
         var diferencia = caja.Diferencia ?? 0;
         HayDiferencia = diferencia != 0;
@@ -241,6 +241,21 @@ public partial class FilaCajaCerrada : ObservableObject
 
     [RelayCommand]
     private Task Corregir() => _corregir(this);
+
+    /// <summary>
+    /// Qué montos cambió la última corrección: «Efectivo contado: antes $ 14.000,00 → ahora $ 14.298,00».
+    /// Vacío si la caja se corrigió con una versión anterior (no guardaba los montos de antes).
+    /// </summary>
+    public static string DetalleCorreccion(Caja caja)
+    {
+        if (caja.MontoInicialAntesCorreccion is not { } inicialAntes) return string.Empty;
+        var cambios = new List<string>();
+        if (caja.EfectivoContadoAntesCorreccion is { } contadoAntes && contadoAntes != caja.EfectivoContado)
+            cambios.Add($"Efectivo contado: antes {Formato.Moneda(contadoAntes)} → ahora {Formato.Moneda(caja.EfectivoContado ?? 0)}");
+        if (inicialAntes != caja.MontoInicial)
+            cambios.Add($"Monto inicial: antes {Formato.Moneda(inicialAntes)} → ahora {Formato.Moneda(caja.MontoInicial)}");
+        return cambios.Count == 0 ? "Los montos quedaron iguales." : string.Join(". ", cambios) + ".";
+    }
 }
 
 /// <summary>Una copia de seguridad en «Configuración».</summary>
@@ -354,6 +369,9 @@ public partial class FilaVenta : ObservableObject
     public bool EstaCancelada { get; }
     public bool SePuedeCancelar { get; }
 
+    /// <summary>Las ventas en cuenta corriente no tienen comprobante de pago: no se muestra «Ver ticket».</summary>
+    public bool TieneTicket { get; }
+
     public FilaVenta(Venta venta, bool sePuedeCancelar, Func<FilaVenta, Task> ticket, Func<FilaVenta, Task> cancelar,
         string? vendedor = null)
     {
@@ -367,10 +385,11 @@ public partial class FilaVenta : ObservableObject
         EstaCancelada = venta.EstaCancelada;
         Estado = venta.Cancelacion is { } c ? $"Cancelada ({Formato.Nombre(c.Motivo)})" : string.Empty;
         SePuedeCancelar = sePuedeCancelar && !venta.EstaCancelada;
+        TieneTicket = venta.TieneComprobante;
     }
 
     [RelayCommand]
-    private Task VerTicket() => _ticket(this);
+    private Task VerTicket() => TieneTicket ? _ticket(this) : Task.CompletedTask;
 
     [RelayCommand]
     private Task Cancelar() => _cancelar(this);

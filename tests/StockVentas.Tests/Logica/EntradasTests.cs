@@ -3,6 +3,32 @@ namespace StockVentas.Tests.Logica;
 public class EntradasTests
 {
     [Theory]
+    [InlineData("3", true, "3")]
+    [InlineData("31", true, "31/")]          // al completar el día aparece la barra
+    [InlineData("31/1", true, "31/1")]
+    [InlineData("31/12", true, "31/12/")]
+    [InlineData("31/12/2026", true, "31/12/2026")]
+    [InlineData("31122026", true, "31/12/2026")] // pegado o escrito sin barras
+    [InlineData("31/12/20267", true, "31/12/2026")] // el año no pasa de 4 números
+    [InlineData("1/", true, "01/")]          // una barra después de un solo número completa con 0
+    [InlineData("01/2-", true, "01/02/")]
+    [InlineData("31/", false, "31/")]        // al borrar no se agrega la barra…
+    [InlineData("31", false, "31")]          // …así se puede seguir borrando
+    [InlineData("0/12/2027", false, "0/12/2027")] // al borrar un número en el medio, no se completa con 0
+    [InlineData("1/2/27", true, "1/2/27")]   // pegada con barras: se respeta (el año de 2 cifras también se lee)
+    [InlineData("3a1b", true, "31/")]        // las letras no entran
+    [InlineData("", true, "")]
+    public void La_mascara_de_fecha_pone_las_barras_sola(string escrito, bool escribiendo, string esperado) =>
+        Assert.Equal(esperado, Entradas.MascaraFecha(escrito, escribiendo));
+
+    [Fact]
+    public void Lo_que_arma_la_mascara_se_lee_como_fecha()
+    {
+        Assert.True(Entradas.TryFecha(Entradas.MascaraFecha("01122027", escribiendo: true), out var fecha));
+        Assert.Equal(new DateTime(2027, 12, 1), fecha);
+    }
+
+    [Theory]
     [InlineData("1500", 1500)]
     [InlineData("1500,50", 1500.50)]
     [InlineData("1500.50", 1500.50)]

@@ -26,6 +26,13 @@ public class Caja : IMostrable
     [JsonInclude] public string? MotivoCorreccion { get; private set; }
     [JsonInclude] public DateTime? FechaCorreccion { get; private set; }
 
+    /// <summary>
+    /// Montos que había antes de la última corrección, para mostrar qué se corrigió («$ 14.000,00 → $ 14.298,00»).
+    /// Las cajas corregidas con versiones anteriores no los tienen.
+    /// </summary>
+    [JsonInclude] public decimal? MontoInicialAntesCorreccion { get; private set; }
+    [JsonInclude] public decimal? EfectivoContadoAntesCorreccion { get; private set; }
+
     [JsonInclude, JsonPropertyName("Ventas")]
     private List<Venta> _ventas = new();
 
@@ -151,6 +158,8 @@ public class Caja : IMostrable
             Validador.MontoNoNegativo(nuevoEfectivoContado.Value, "El efectivo contado");
         }
 
+        MontoInicialAntesCorreccion = MontoInicial;
+        EfectivoContadoAntesCorreccion = EfectivoContado;
         MontoInicial = nuevoMontoInicial;
         MotivoCorreccion = motivo;
         FechaCorreccion = fecha;

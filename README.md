@@ -8,7 +8,7 @@ corrientes de un comercio. **Sin base de datos ni Internet**: todo se guarda en 
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 1 a 3 | Análisis del diagrama, arquitectura, reglas de negocio | Aprobadas |
-| 4 | Lógica, almacenamiento JSON, respaldos y pruebas | **Rehecha al estilo del Paradigma OO**: compila y pasan las 161 pruebas |
+| 4 | Lógica, almacenamiento JSON, respaldos y pruebas | **Rehecha al estilo del Paradigma OO**: compila y pasan las 314 pruebas |
 | 5a | Base de la interfaz Avalonia: arranque, inicio de sesión, primer inicio, Mi cuenta | Compila y abre; falta el recorrido manual |
 | 5b | Caja del empleado, Cajas del administrador (clic derecho), Nueva venta con ticket; alta mínima de Empleados y Productos | Compila, 19 pruebas de pantalla; falta tu recorrido manual |
 | 5c | Clientes y cuenta corriente (cobrar pagos, ver deudas, compras a mano), «Mis ventas» con cancelación (devolución / fallido / vencido) | Compila, 12 pruebas de pantalla nuevas; falta tu recorrido manual |
@@ -67,7 +67,7 @@ StockVentas/
 │   │   └── Utilidades/                Cálculos, formato argentino, búsqueda sin acentos, archivo de credenciales
 │   ├── StockVentas.Infrastructure/    RepositorioJson (comercio.json), copias .zip, bloqueo, rutas
 │   └── StockVentas.Escritorio/        Interfaz Avalonia (MVVM)
-└── tests/StockVentas.Tests/           161 pruebas (xUnit): lógica sobre un Comercio en memoria, archivos en disco y los botones de cada pantalla (ViewModels)
+└── tests/StockVentas.Tests/           314 pruebas (xUnit): lógica sobre un Comercio en memoria, archivos en disco y los botones de cada pantalla (ViewModels)
 ```
 
 ## Dónde se guardan los datos
@@ -137,7 +137,7 @@ datos reales, no hay migración.
 | Pantalla | Quién | Qué hace |
 |---|---|---|
 | **Caja** (`CajaViewModel`) | Empleado | Abre la caja con un monto inicial, muestra el saldo (`Caja.CalcularSaldo`) y la cierra con el efectivo contado, avisando si sobra o falta. No deja cerrar con una venta sin confirmar. |
-| **Nueva venta** (`NuevaVentaViewModel`) | Empleado | Busca productos (nombre, categoría, código; con lector de código de barras + Enter se agrega solo), arma el carrito (+1 / Quitar / Vaciar), elige el medio de pago (recargo de tarjeta, vuelto en efectivo, cliente en cuenta corriente con alta rápida) y confirma. Al confirmar muestra el ticket y permite guardarlo como `.txt`. |
+| **Nueva venta** (`NuevaVentaViewModel`) | Empleado | Busca productos (nombre, categoría, código; con lector de código de barras + Enter se agrega solo), arma el carrito (+1 / Quitar / Vaciar), elige el medio de pago (recargo de tarjeta, vuelto en efectivo, cliente en cuenta corriente elegido de la lista) y confirma. Al confirmar muestra el ticket y permite guardarlo como `.txt`; las ventas en cuenta corriente no generan comprobante de pago (se avisa en la pantalla cuánto debe el cliente). |
 | **Cajas** (`CajasViewModel`) | Administrador | «Historial de cajas»: las cajas que cerraron los empleados (ver 5d). Ya no abre ni cierra cajas: lo hace cada empleado con la suya. |
 | **Empleados** | Administrador | Alta, edición y baja de empleados (ver 5d). |
 | **Productos** | Administrador | Pestañas Listado, Dar de Alta, Dar de Baja, Modificar y Restock (ver «Productos con pestañas»). |
@@ -146,8 +146,8 @@ datos reales, no hay migración.
 
 | Pantalla | Quién | Qué hace |
 |---|---|---|
-| **Clientes** (`ClientesViewModel`) | Empleado y administrador | Lista con búsqueda (nombre, apellido o DNI), total adeudado, alta de clientes y la cuenta de cada uno con sus movimientos. El empleado, con su caja abierta, cobra pagos, que entran como efectivo en su caja (el administrador no tiene caja, así que no cobra). El **administrador** además carga compras a mano, las anula (con motivo) y da de baja a clientes sin deuda. |
-| **Mis ventas** (`VentasViewModel`) | Empleado | Sus ventas, de la más nueva a la más vieja, con «Ver ticket». Las de su caja abierta se pueden cancelar eligiendo el motivo: **Devolución** (el stock vuelve), **Fallido** (no vuelve y va a la lista de fallidos) o **Vencido** (no vuelve y su costo se resta de las ganancias). Si era a cuenta corriente, se resta de la deuda del cliente. |
+| **Clientes** (`ClientesViewModel`) | Empleado y administrador | Lista con búsqueda (nombre, apellido o DNI), total adeudado y la cuenta de cada uno con sus movimientos. El empleado solo cambia la deuda: con su caja abierta cobra entregas de dinero, que entran como efectivo en su caja. Solo el **administrador** da de alta clientes; también registra entregas de dinero (no tiene caja: solo baja la deuda y queda en el registro de operaciones), carga compras a mano, las anula (con motivo) y da de baja a clientes sin deuda. |
+| **Mis ventas** (`VentasViewModel`) | Empleado | Sus ventas, de la más nueva a la más vieja, con «Ver ticket» (menos las de cuenta corriente, que no tienen comprobante). Las de su caja abierta se pueden cancelar eligiendo el motivo: **Devolución** (el stock vuelve), **Fallido** (no vuelve y va a la lista de fallidos) o **Vencido** (no vuelve y su costo se resta de las ganancias). Si era a cuenta corriente, se resta de la deuda del cliente. |
 
 ## Pantallas de la Etapa 5d (administrador)
 
@@ -157,8 +157,8 @@ datos reales, no hay migración.
 | **Reportes** (`ReportesViewModel`) | Para un período (arranca en «este mes»): ganancias (ventas sin recargo − costo de lo vendido − costo de los vencidos); los 10 productos **más vendidos** con unidades e importe (`Comercio.VentasPorProducto`); los 10 **menos vendidos** (incluye los que no se vendieron); **productos fallidos**; **devoluciones** (qué volvió al stock, de qué venta y quién la había hecho); **ventas canceladas** con motivo y nota (`Comercio.VentasCanceladas`, por fecha de cancelación); **productos sin vender ya vencidos** (hoy, con su costo: `Comercio.ProductosVencidosSinVender`); y el registro de operaciones. |
 | **Configuración** (`ConfiguracionViewModel`) | Cambia el recargo por pagar con tarjeta. Lista las copias de seguridad con su motivo en palabras, hace una copia en el momento y restaura una (con confirmación; antes guarda una copia del estado actual y después vuelve a armar la sesión con los datos restaurados: `Contenedor.RestaurarCopia`). |
 | **Productos** | «Modificar Producto» carga el producto elegido en el formulario (todo menos el stock, que cambia vendiendo o con «Restock») y «Confirmar Modificación» le envía `ModificarProducto`. |
-| **Empleados** | «Editar» abre un panel con nombre, apellido, usuario, horas trabajadas, último sueldo y una contraseña nueva opcional. `Comercio.ModificarEmpleado` valida todo antes de cambiar nada. El DNI no cambia. |
-| **Cajas** | «Historial de cajas»: las últimas 30 cajas cerradas con su diferencia. «Corregir» permite cambiar el monto inicial y el efectivo contado, con motivo obligatorio; se recalcula la diferencia, se hace una copia antes y queda en el registro de operaciones (`ModificarCaja`). |
+| **Empleados** | «Editar» abre un panel con nombre, apellido, usuario y una contraseña nueva opcional (sin horas trabajadas ni sueldo). `Comercio.ModificarEmpleado` valida todo antes de cambiar nada. El DNI no cambia. |
+| **Cajas** | «Historial de cajas»: las últimas 30 cajas cerradas con su diferencia. «Corregir» permite cambiar el monto inicial y el efectivo contado, con motivo obligatorio; se recalcula la diferencia, se hace una copia antes y queda en el registro de operaciones (`ModificarCaja`). En la lista se ve qué monto se corrigió y cómo quedó («Efectivo contado: antes $ 9.800,00 → ahora $ 10.000,00»). |
 
 Al abrir un panel de edición, corrección o cancelación desde la lista, la pantalla vuelve arriba para que se vea
 (`Soporte/Desplazamiento`). Las fechas se escriben a mano como día/mes/año y se leen con `Entradas.TryFecha`.
@@ -218,8 +218,8 @@ vuelve a contar como nuevo.
   empleado) y las cajas cerradas se identifican por **fecha y hora** (`FilaVenta.Titulo`, `FilaCajaCerrada.Titulo`); los
   mensajes de cancelación y de corrección también. El ticket conserva su número de venta.
 - **Motivo de la corrección de una caja:** `Caja.MotivoCorreccion` y `Caja.FechaCorreccion` guardan la **última**
-  corrección (cada una nueva reemplaza la anterior) y se ven en el historial de cajas. El registro de operaciones sigue
-  guardando todas.
+  corrección (cada una nueva reemplaza la anterior) y se ven en el historial de cajas, junto con los montos de antes
+  (`Caja.MontoInicialAntesCorreccion` / `EfectivoContadoAntesCorreccion`). El registro de operaciones sigue guardando todas.
 - **Contraseñas:** el empleado ya no tiene «Mi cuenta»; `Comercio.CambiarContrasena` es solo para el administrador. La
   contraseña de un empleado la cambia el administrador desde «Empleados».
 - **Historial de Ventas del empleado:** sin el texto «Ventas vigentes…».
@@ -269,6 +269,27 @@ El acceso del menú es `empaquetado/linux/stockventas.desktop`.
   la línea «Salidas de dinero» y en el **historial de cajas** del administrador, cada caja cerrada muestra sus salidas
   con fecha, motivo y monto. Las cajas guardadas antes no tienen salidas (no hace falta migrar).
 
+### Pedidos del 01/12/2026
+
+- **Stock mínimo** (`Producto.UmbralPocoStock`, ahora `decimal`): se escribe al dar de alta y al modificar un producto
+  (unidades enteras o kg con decimales; 5 si no se cambia). Cuando el stock llega a esa cantidad o menos, aparece una
+  alerta en **⚠️ Advertencias** («Producto con poco stock» o, si no queda nada, «Producto sin stock», que es grave).
+  Cuentan como advertencias nuevas hasta «Marcar como visto» (`Producto.ClaveAvisoStock`).
+- **Solo el administrador crea clientes** (`Comercio.AnadirCliente`). El empleado solo cambia la deuda: vende a cuenta
+  corriente y cobra entregas de dinero. En «Ventas» ya no se puede crear un cliente.
+- **La contraseña no distingue mayúsculas de minúsculas** (empleados y administrador): se guarda y se compara en minúsculas.
+  Las contraseñas guardadas por la versión anterior sirven tal como se escribieron y se actualizan solas la primera vez que
+  se entra con ellas (`Empleado.ActualizarContrasenaAnterior`).
+- **Sin comprobante de pago en cuenta corriente:** al registrar la venta no se abre el ticket, y en los historiales no
+  aparece «Ver ticket» para esas ventas (`Venta.TieneComprobante`, `Comercio.TicketVenta` lo rechaza).
+- **Corrección de cajas con detalle:** se ve el monto que se corrigió y el actualizado (antes → ahora).
+- **Entrega de dinero del administrador** en «Clientes» (`Comercio.RegistrarPago` con el administrador): baja la deuda, no
+  entra en ninguna caja y queda en el registro de operaciones.
+- **Fechas con barras automáticas** (dd/mm/aaaa) en vencimiento, restock, historial y reportes (`Entradas.MascaraFecha`).
+- **Dar de baja, Modificar y Restock muestran la lista de productos disponibles** para elegir.
+- **Empleados:** se quitaron «Horas trabajadas» y «Último sueldo pagado» de la pantalla (los atributos del diagrama
+  siguen en `Empleado`).
+
 ### Productos con pestañas, unidad de medida y precios y promociones
 
 - **Productos** (`ProductosViewModel`), como los dibujos: título con su barrita, buscador «Descripción o Código de Barras»
@@ -278,10 +299,11 @@ El acceso del menú es `empaquetado/linux/stockventas.desktop`.
     500 Ml», «1.5 Lts», «2.25 Lts», «3 Lts», después «Coca Cola Retornable…»). Entiende ml, cc, l, lts, g, gr, kg.
   - *Dar de Alta / Modificar:* Descripción, Código de Barras, Proveedor, Fecha de Vencimiento; Unidad de medida, precio de
     costo, margen y precio de venta (enlazados); Categoría (lista fija: Embutidos, Panificados, Higiene, Almacén, Bebidas,
-    Golosinas, Cigarrillos, Cotillón, Librería, Bazar, más las que ya usen otros productos), Marca, stock inicial y días de
-    aviso. Para modificar, se busca arriba y se elige el producto.
-  - *Dar de Baja:* se busca y elige el producto, se ven Descripción, Código de Barras y Proveedor, y se confirma.
-  - *Restock:* se escribe la descripción o el código de barras. Si existe dice «Producto encontrado» y pide Cantidad,
+    Golosinas, Cigarrillos, Cotillón, Librería, Bazar, más las que ya usen otros productos), Marca, stock inicial, **stock
+    mínimo** (para la alerta de poco stock) y días de aviso. Para modificar, se elige el producto de la lista.
+  - *Dar de Baja:* se elige el producto de la lista de productos disponibles (el buscador de arriba la filtra), se ven
+    Descripción, Código de Barras y Proveedor, y se confirma. «← Elegir otro producto» vuelve a la lista.
+  - *Restock:* se elige el producto de la lista, o se escribe la descripción o el código de barras. Si existe dice «Producto encontrado» y pide Cantidad,
     Precio de costo y Fecha de Vencimiento (si cambia el costo avisa el precio de venta nuevo, con el mismo margen). Si no
     existe dice «Producto NO registrado» y ofrece ir a «Dar de Alta Producto» con lo escrito.
 - **Unidad de medida** (`Producto.UnidadMedida`: `Unidad` o `Kg`). Por kg, el precio es por kilo, el stock se cuenta en kg
@@ -341,7 +363,7 @@ El acceso del menú es `empaquetado/linux/stockventas.desktop`.
 - **Solo se venden productos cargados:** se buscan en la lista o con el lector.
   Los productos sin stock aparecen con «Sin stock: no se puede vender» y el botón «Agregar» desactivado.
 - **Productos con fecha de vencimiento** (opcional), escrita como día/mes/año (`31/12/2026` o `31/12/26`). Se ve en la lista
-  de productos como «Vence 31/12/2026».
+  de productos como «Vence 31/12/2026». Al escribir una fecha las barras se ponen solas (`Soporte/MascaraFecha`).
 
 El carrito vive en la sesión (`Sesion.Carrito`): se conserva al cambiar de pantalla y se pierde al cerrar sesión (avisa antes).
 Si falla el guardado al confirmar una venta, no queda registrada: se vuelve a leer el archivo y se arma un carrito nuevo

@@ -14,6 +14,131 @@ public class ProductosYPreciosTests
 
     private static OpcionUnidad Kg(ProductosViewModel p) => p.Unidades.Single(u => u.Unidad == UnidadMedida.Kg);
 
+    // ================= Stock mínimo (para la alerta de poco stock) =================
+
+    [Fact]
+    public async Task Al_dar_de_alta_se_escribe_el_stock_minimo_y_al_llegar_aparece_la_alerta()
+    {
+        using var e = new EntornoPantallas();
+        var p = Productos(e);
+        p.VerAltaCommand.Execute(null);
+        Assert.Equal("5", p.StockMinimoTexto);                 // valor inicial
+        Assert.Equal("Stock mínimo para el aviso (unidades)", p.EtiquetaStockMinimo);
+        p.Descripcion = "Coca Cola 375ml";
+        p.Categoria = "Bebidas";
+        p.Proveedor = "Coca Cola";
+        p.CostoTexto = "1200";
+        p.MargenTexto = "40";
+        p.StockInicialTexto = "15";
+
+        p.StockMinimoTexto = "muchas";
+        await p.CrearCommand.ExecuteAsync(null);
+        Assert.Contains("stock mínimo", p.MensajeError);
+        p.StockMinimoTexto = "2,5";                            // por unidad tiene que ser entero
+        await p.CrearCommand.ExecuteAsync(null);
+        Assert.Contains("stock mínimo", p.MensajeError);
+
+        p.StockMinimoTexto = "15";
+        await p.CrearCommand.ExecuteAsync(null);
+        Assert.Null(p.MensajeError);
+        Assert.Equal("5", p.StockMinimoTexto);                 // el formulario vuelve al valor inicial
+        var coca = Assert.Single(new Contenedor(e.Rutas).Comercio.BuscarProductos("Coca"));
+        Assert.Equal(15m, coca.UmbralPocoStock);
+
+        // Con 15 en stock y mínimo 15 ya avisa en ⚠️ Advertencias.
+        var shell = new ShellViewModel(e.Contexto);
+        var aviso = Assert.Single(shell.Advertencias);
+        Assert.Equal("Producto con poco stock", aviso.Titulo);
+        Assert.Equal("Stock mínimo: 15 unidades", aviso.Fecha);
+        Assert.Contains("Coca Cola 375ml", aviso.Detalle);
+        Assert.Contains("quedan 15 unidades", aviso.Detalle);
+        Assert.False(aviso.EsGrave);
+        Assert.Equal(1, shell.CantidadNuevas);
+        Assert.Equal("Productos con poco stock: 1. Sin stock: 0.", shell.ResumenStock);
+    }
+
+    [Fact]
+    public async Task Al_modificar_se_ve_y_se_cambia_el_stock_minimo_y_por_kg_acepta_decimales()
+    {
+        using var e = new EntornoPantallas();
+        e.CrearProducto("Queso cremoso", unidad: UnidadMedida.Kg, stock: 4);
+        var p = Productos(e);
+
+        await EntornoPantallas.Elegir(p, "Queso");
+        Assert.Equal("5", p.StockMinimoTexto);
+        Assert.Equal("Stock mínimo para el aviso (kg)", p.EtiquetaStockMinimo);
+
+        p.StockMinimoTexto = "1,5";
+        await p.ConfirmarModificacionCommand.ExecuteAsync(null);
+
+        Assert.Null(p.MensajeError);
+        var queso = new Contenedor(e.Rutas).Comercio.BuscarProductos("Queso").Single();
+        Assert.Equal(1.5m, queso.UmbralPocoStock);
+        Assert.False(queso.TienePocoStock); // 4 kg > 1,5 kg
+    }
+
+    // ================= Lista de productos para dar de baja, modificar y reponer =================
+
+    [Fact]
+    public async Task Dar_de_baja_y_modificar_muestran_la_lista_de_productos_disponibles()
+    {
+        using var e = new EntornoPantallas();
+        e.CrearProducto("Yerba 1 kg");
+        e.CrearProducto("Azúcar 1 kg");
+        e.CrearProducto("Arroz 1 kg");
+        var p = Productos(e);
+
+        p.VerBajaCommand.Execute(null);
+        Assert.True(p.MostrarListaElegir);
+        Assert.True(p.MostrarBuscador);
+        Assert.Equal(new[] { "Arroz 1 kg", "Azúcar 1 kg", "Yerba 1 kg" }, p.Sugerencias.Select(s => s.Descripcion));
+
+        p.Busqueda = "yerba";                                  // el buscador filtra la lista
+        await Assert.Single(p.Sugerencias).ElegirCommand.ExecuteAsync(null);
+        Assert.True(p.MostrarBaja);
+        Assert.False(p.MostrarListaElegir);
+        Assert.True(p.MostrarElegirOtro);
+
+        p.ElegirOtroCommand.Execute(null);                     // vuelve a la lista sin dar de baja nada
+        Assert.True(p.MostrarListaElegir);
+        Assert.False(p.HayElegido);
+
+        p.VerModificarCommand.Execute(null);
+        Assert.Equal(3, p.Sugerencias.Count);
+        await p.Sugerencias.First().ElegirCommand.ExecuteAsync(null);
+        Assert.True(p.MostrarFormulario);
+        Assert.Equal("Arroz 1 kg", p.Descripcion);
+    }
+
+    [Fact]
+    public async Task Restock_muestra_la_lista_de_productos_y_se_elige_de_ahi()
+    {
+        using var e = new EntornoPantallas();
+        e.CrearProducto("Yerba 1 kg", stock: 10);
+        e.CrearProducto("Azúcar 1 kg");
+        var p = Productos(e);
+
+        p.VerRestockCommand.Execute(null);
+        Assert.True(p.HayRestockSugerencias);
+        Assert.Equal(2, p.RestockSugerencias.Count);
+        Assert.Contains("Elegí el producto de la lista", p.RestockMensaje);
+
+        await p.RestockSugerencias.Single(s => s.Descripcion == "Yerba 1 kg").ElegirCommand.ExecuteAsync(null);
+        Assert.True(p.RestockEncontrado);
+        Assert.False(p.HayRestockSugerencias);
+        p.RestockCantidadTexto = "5";
+        await p.ConfirmarRestockCommand.ExecuteAsync(null);
+
+        Assert.Equal(15m, e.Servicios.Comercio.BuscarProductos("Yerba").Single().Cantidad);
+        Assert.True(p.HayRestockSugerencias);                  // vuelve a la lista para el próximo
+        Assert.False(p.RestockEncontrado);
+
+        await p.RestockSugerencias.First().ElegirCommand.ExecuteAsync(null);
+        p.ElegirOtroRestockCommand.Execute(null);              // «Elegir otro producto»
+        Assert.False(p.RestockEncontrado);
+        Assert.Equal(2, p.RestockSugerencias.Count);
+    }
+
     // ================= Dar de alta por kg =================
 
     [Fact]

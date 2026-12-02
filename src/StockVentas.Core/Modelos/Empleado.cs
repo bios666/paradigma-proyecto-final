@@ -4,6 +4,7 @@ namespace StockVentas.Core.Modelos;
 /// HERENCIA: un Empleado «es una» Persona; hereda nombre, apellido y DNI y agrega lo suyo.
 /// La contraseña es un secreto del objeto: se guarda solo su hash y nadie de afuera la puede leer.
 /// Solo se puede preguntar «¿esta contraseña es la tuya?» con <see cref="VerificarContrasena"/>.
+/// La contraseña no distingue mayúsculas de minúsculas: «Clave123» y «clave123» son la misma.
 /// </summary>
 [JsonDerivedType(typeof(Empleado), "empleado")]
 [JsonDerivedType(typeof(Administrador), "administrador")]
@@ -18,6 +19,13 @@ public class Empleado : Persona
 
     [JsonInclude, JsonPropertyName("ContrasenaHash")]
     private string _contrasenaHash = string.Empty;
+
+    /// <summary>
+    /// True si el hash se hizo con la contraseña en minúsculas. Las contraseñas guardadas por versiones anteriores
+    /// (false) se comparan tal como se escribieron y se actualizan la próxima vez que se entra con ellas.
+    /// </summary>
+    [JsonInclude, JsonPropertyName("ContrasenaSinMayusculas")]
+    private bool _contrasenaSinMayusculas;
 
     [JsonConstructor]
     protected Empleado() { }
@@ -50,8 +58,13 @@ public class Empleado : Persona
 
     // ---- Comportamiento ----
 
+    /// <summary>¿Es su contraseña? No distingue mayúsculas de minúsculas.</summary>
     public bool VerificarContrasena(string? contrasena, IHasherContrasenas hasher) =>
-        !string.IsNullOrEmpty(contrasena) && hasher.Verificar(contrasena, _contrasenaHash);
+        !string.IsNullOrEmpty(contrasena) &&
+        hasher.Verificar(_contrasenaSinMayusculas ? SinMayusculas(contrasena) : contrasena, _contrasenaHash);
+
+    /// <summary>La contraseña se guarda y se compara en minúsculas: así no importa cómo se escriba.</summary>
+    private static string SinMayusculas(string contrasena) => contrasena.ToLowerInvariant();
 
     /// <summary>Compara el usuario sin distinguir mayúsculas.</summary>
     public bool SeLlama(string? usuario) =>
@@ -60,7 +73,19 @@ public class Empleado : Persona
     internal void CambiarContrasena(string? nueva, IHasherContrasenas hasher)
     {
         Validador.Contrasena(nueva);
-        _contrasenaHash = hasher.Hashear(nueva!);
+        _contrasenaHash = hasher.Hashear(SinMayusculas(nueva!));
+        _contrasenaSinMayusculas = true;
+    }
+
+    /// <summary>
+    /// Después de entrar con una contraseña guardada por una versión anterior (que distinguía mayúsculas), la vuelve
+    /// a guardar sin distinguirlas. Desde ahí se puede escribir con mayúsculas o minúsculas.
+    /// </summary>
+    internal void ActualizarContrasenaAnterior(string contrasena, IHasherContrasenas hasher)
+    {
+        if (_contrasenaSinMayusculas) return;
+        _contrasenaHash = hasher.Hashear(SinMayusculas(contrasena));
+        _contrasenaSinMayusculas = true;
     }
 
     internal void DarDeBaja() => Activo = false;

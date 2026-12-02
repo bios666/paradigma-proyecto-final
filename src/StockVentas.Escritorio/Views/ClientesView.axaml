@@ -19,18 +19,18 @@
           <TextBlock Text="{Binding TituloCuenta}" Classes="subtitulo" TextWrapping="Wrap" />
           <TextBlock Text="{Binding DeudaTexto}" FontSize="22" FontWeight="Bold" />
 
-          <!-- Cobrar un pago (solo el empleado: entra en su caja; el administrador no tiene caja) -->
-          <StackPanel Spacing="6" IsVisible="{Binding !EsAdministrador}">
-            <TextBlock Text="Cobrar un pago (entra como efectivo en tu caja)" Classes="etiqueta" />
+          <!-- Entrega de dinero: el empleado la cobra en su caja; el administrador (sin caja) solo la registra -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding EtiquetaPago}" Classes="etiqueta" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="12">
-              <TextBox Text="{Binding MontoPagoTexto}" Width="220" />
-              <Button Content="Cobrar" Classes="confirmar" Command="{Binding CobrarPagoCommand}" />
+              <TextBox Text="{Binding MontoPagoTexto}" Width="220" PlaceholderText="Monto" />
+              <Button Content="{Binding TextoBotonPago}" Classes="confirmar" Command="{Binding CobrarPagoCommand}" />
             </StackPanel>
           </StackPanel>
 
           <!-- Administrador: cargar una compra y dar de baja -->
           <StackPanel Spacing="6" IsVisible="{Binding EsAdministrador}">
-            <TextBlock Text="Cargar una compra a cuenta corriente" Classes="etiqueta" />
+            <TextBlock Text="Cargar una compra a cuenta corriente" Classes="etiqueta" Margin="0,8,0,0" />
             <StackPanel Orientation="Horizontal" Spacing="12">
               <TextBox Text="{Binding DescripcionCompra}" Width="300" PlaceholderText="Qué compró" />
               <TextBox Text="{Binding MontoCompraTexto}" Width="160" PlaceholderText="Monto" />
@@ -70,6 +70,8 @@
             <TextBox Text="{Binding Busqueda}" />
           </StackPanel>
           <TextBlock Text="No hay clientes que mostrar." Classes="secundario" IsVisible="{Binding !HayClientes}" />
+          <TextBlock Text="Los clientes nuevos (cuentas corrientes) los da de alta el administrador." Classes="secundario"
+                     TextWrapping="Wrap" IsVisible="{Binding !EsAdministrador}" />
           <ItemsControl ItemsSource="{Binding Filas}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FilaClienteCuenta">
@@ -86,7 +88,8 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="tarjeta">
+      <!-- Alta de clientes: solo el administrador -->
+      <Border Classes="tarjeta" IsVisible="{Binding EsAdministrador}">
         <StackPanel Spacing="14">
           <TextBlock Text="Nuevo cliente" Classes="subtitulo" />
           <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="12">

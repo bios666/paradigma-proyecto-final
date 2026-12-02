@@ -29,7 +29,7 @@ public class AdvertenciasVistasTests
     {
         var e = new Entorno();
         e.Comercio.AnadirProducto(e.Admin, new DatosProducto("Leche", "Lácteos", "La Serenísima", 1000m, 30m,
-            CantidadInicial: 5, FechaVencimiento: e.Reloj.Ahora.AddDays(2), DiasAvisoVencimiento: 7));
+            CantidadInicial: 5, FechaVencimiento: e.Reloj.Ahora.AddDays(2), DiasAvisoVencimiento: 7, UmbralPocoStock: 2));
         Assert.Equal(1, e.Comercio.ContarAdvertenciasNuevas(e.Admin)); // por vencer
 
         e.Comercio.MarcarAdvertenciasVistas(e.Admin);
@@ -40,6 +40,27 @@ public class AdvertenciasVistasTests
 
         e.Reloj.Avanzar(TimeSpan.FromDays(2));
         Assert.Equal(1, e.Comercio.ContarAdvertenciasNuevas(e.Admin)); // ahora está vencido: es un aviso nuevo
+    }
+
+    [Fact]
+    public void Un_producto_que_llega_a_su_stock_minimo_es_un_aviso_y_quedarse_sin_stock_es_otro()
+    {
+        var e = new Entorno();
+        var (empleado, _) = e.EmpleadoConCaja();
+        var yerba = e.Comercio.AnadirProducto(e.Admin, new DatosProducto("Yerba", "Almacén", "Prov", 1000m, 50m,
+            UmbralPocoStock: 3, CantidadInicial: 5));
+        Assert.Equal(0, e.Comercio.ContarAdvertenciasNuevas(e.Admin)); // 5 > 3: todavía no avisa
+
+        e.VenderEnEfectivo(empleado, yerba, 2);                         // quedan 3: llegó al stock mínimo
+        Assert.True(yerba.TienePocoStock);
+        Assert.Equal(1, e.Comercio.ContarAdvertenciasNuevas(e.Admin));
+
+        e.Comercio.MarcarAdvertenciasVistas(e.Admin);
+        e.VenderEnEfectivo(empleado, yerba, 1);                         // quedan 2: es el mismo aviso, ya visto
+        Assert.Equal(0, e.Comercio.ContarAdvertenciasNuevas(e.Admin));
+
+        e.VenderEnEfectivo(empleado, yerba, 2);                         // sin stock: es un aviso nuevo
+        Assert.Equal(1, e.Comercio.ContarAdvertenciasNuevas(e.Admin));
     }
 
     [Fact]

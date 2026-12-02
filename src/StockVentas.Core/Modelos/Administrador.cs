@@ -15,9 +15,12 @@ public class Administrador : Empleado
     /// <summary>Última vez que marcó las advertencias como vistas. Lo que pasó después es nuevo.</summary>
     [JsonInclude] public DateTime? AdvertenciasVistasHasta { get; private set; }
 
-    /// <summary>Avisos de vencimiento que ya vio (ver <see cref="Producto.ClaveAvisoVencimiento"/>).</summary>
+    /// <summary>
+    /// Avisos de productos que ya vio: vencimientos (<see cref="Producto.ClaveAvisoVencimiento"/>) y stock mínimo
+    /// (<see cref="Producto.ClaveAvisoStock"/>). Se guarda con el nombre de antes para leer los datos ya guardados.
+    /// </summary>
     [JsonInclude, JsonPropertyName("VencimientosVistos")]
-    private List<string> _vencimientosVistos = new();
+    private List<string> _avisosVistos = new();
 
     [JsonConstructor]
     private Administrador() { }
@@ -41,12 +44,12 @@ public class Administrador : Empleado
 
     public bool VioEvento(DateTime fecha) => AdvertenciasVistasHasta is { } visto && fecha <= visto;
 
-    public bool VioVencimiento(string claveAviso) => _vencimientosVistos.Contains(claveAviso);
+    public bool VioAviso(string claveAviso) => _avisosVistos.Contains(claveAviso);
 
-    internal void MarcarAdvertenciasVistas(DateTime ahora, IEnumerable<string> avisosDeVencimientoActuales)
+    internal void MarcarAdvertenciasVistas(DateTime ahora, IEnumerable<string> avisosDeProductosActuales)
     {
         AdvertenciasVistasHasta = ahora;
-        _vencimientosVistos = avisosDeVencimientoActuales.Distinct().ToList(); // los viejos ya no hacen falta
+        _avisosVistos = avisosDeProductosActuales.Distinct().ToList(); // los viejos ya no hacen falta
     }
 
     /// <summary>Los códigos anteriores dejan de servir.</summary>

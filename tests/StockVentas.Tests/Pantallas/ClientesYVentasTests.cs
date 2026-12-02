@@ -12,17 +12,17 @@ public class ClientesYVentasTests
             medio == MedioPago.Efectivo ? 1_000_000m : null));
     }
 
-    private static Cliente CrearCliente(EntornoPantallas e, Empleado quien, int dni = 20111222) =>
-        e.Servicios.Ejecutar(c => c.AnadirCliente(quien, "Ana", "López", dni));
+    /// <summary>Los clientes (cuentas corrientes) los da de alta el administrador.</summary>
+    private static Cliente CrearCliente(EntornoPantallas e, int dni = 20111222) =>
+        e.Servicios.Ejecutar(c => c.AnadirCliente(e.Admin, "Ana", "López", dni));
 
     // ================= Clientes =================
 
     [Fact]
-    public async Task El_empleado_agrega_un_cliente_y_se_valida_el_dni()
+    public async Task El_administrador_agrega_un_cliente_y_se_valida_el_dni()
     {
         using var e = new EntornoPantallas();
-        var juan = e.CrearEmpleado();
-        e.EntrarComo(juan);
+        e.EntrarComo(e.Admin);
         var pantalla = new ClientesViewModel(e.Contexto);
 
         pantalla.NuevoNombre = "Ana"; pantalla.NuevoApellido = "López"; pantalla.NuevoDni = "veinte";
@@ -45,13 +45,28 @@ public class ClientesYVentasTests
     }
 
     [Fact]
+    public async Task El_empleado_no_crea_clientes_solo_cambia_la_deuda()
+    {
+        using var e = new EntornoPantallas();
+        var juan = e.CrearEmpleado();
+        e.EntrarComo(juan);
+        var pantalla = new ClientesViewModel(e.Contexto);
+        Assert.False(pantalla.EsAdministrador); // la vista oculta «Nuevo cliente»
+
+        pantalla.NuevoNombre = "Ana"; pantalla.NuevoApellido = "López"; pantalla.NuevoDni = "20111222";
+        await pantalla.CrearClienteCommand.ExecuteAsync(null);
+        Assert.Contains("solo la puede realizar el administrador", Assert.Single(e.Dialogos.Errores));
+        Assert.Empty(e.Servicios.Comercio.BuscarClientes(null));
+    }
+
+    [Fact]
     public async Task Se_cobra_un_pago_parcial_y_entra_como_efectivo_en_la_caja()
     {
         using var e = new EntornoPantallas();
         var producto = e.CrearProducto(costo: 1000m, margen: 50m); // $ 1.500
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan, "1000");
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         Vender(e, juan, producto, 2, MedioPago.CuentaCorriente, cliente.Dni); // debe $ 3.000
 
         var pantalla = new ClientesViewModel(e.Contexto);
@@ -66,6 +81,7 @@ public class ClientesYVentasTests
 
         Assert.Equal("Debe " + Formato.Moneda(1800m), pantalla.DeudaTexto);
         Assert.Contains("Entró como efectivo", pantalla.MensajeOk);
+        Assert.Contains("Ahora debe " + Formato.Moneda(1800m), pantalla.MensajeOk);
         Assert.Equal(2, pantalla.Movimientos.Count);
         Assert.Equal("− " + Formato.Moneda(1200m), pantalla.Movimientos[0].MontoTexto); // el más nuevo primero
         Assert.Equal(1200m, e.Servicios.Comercio.CajaAbiertaDe(juan.Dni)!.CalcularSaldo().PagosDeuda);
@@ -81,14 +97,14 @@ public class ClientesYVentasTests
         var producto = e.CrearProducto();
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         Vender(e, juan, producto, 1, MedioPago.CuentaCorriente, cliente.Dni); // debe $ 1.500
         var pantalla = new ClientesViewModel(e.Contexto);
         await pantalla.Filas.Single().VerCommand.ExecuteAsync(null);
 
         pantalla.MontoPagoTexto = "abc";
         await pantalla.CobrarPagoCommand.ExecuteAsync(null);
-        Assert.Contains("cuánto pagó", pantalla.MensajeError);
+        Assert.Contains("cuánto dinero entregó", pantalla.MensajeError);
 
         pantalla.MontoPagoTexto = "9000";
         await pantalla.CobrarPagoCommand.ExecuteAsync(null);
@@ -103,7 +119,7 @@ public class ClientesYVentasTests
         var producto = e.CrearProducto();
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         Vender(e, juan, producto, 1, MedioPago.CuentaCorriente, cliente.Dni);
         e.Servicios.Ejecutar(c => c.CerrarCaja(juan, 1000m));
 
@@ -121,7 +137,7 @@ public class ClientesYVentasTests
     {
         using var e = new EntornoPantallas();
         var juan = e.CrearEmpleado();
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         e.EntrarComo(e.Admin);
 
         var pantalla = new ClientesViewModel(e.Contexto);
@@ -149,11 +165,33 @@ public class ClientesYVentasTests
     }
 
     [Fact]
+    public async Task El_administrador_registra_una_entrega_de_dinero_sin_caja()
+    {
+        using var e = new EntornoPantallas();
+        var cliente = CrearCliente(e);
+        e.Servicios.Ejecutar(c => c.RegistrarCompraManual(e.Admin, cliente.Dni, 5000m, "Mercadería"));
+        e.EntrarComo(e.Admin);
+        var pantalla = new ClientesViewModel(e.Contexto);
+        Assert.Equal("Registrar entrega", pantalla.TextoBotonPago);
+
+        await pantalla.Filas.Single().VerCommand.ExecuteAsync(null);
+        pantalla.MontoPagoTexto = "2.000";
+        await pantalla.CobrarPagoCommand.ExecuteAsync(null);
+
+        Assert.Equal("Debe " + Formato.Moneda(3000m), pantalla.DeudaTexto);
+        Assert.Equal($"Se registró la entrega de {Formato.Moneda(2000m)}. Ahora debe {Formato.Moneda(3000m)}.", pantalla.MensajeOk);
+        Assert.Contains("administrador", pantalla.Movimientos[0].Descripcion);
+        Assert.Empty(e.Servicios.Comercio.Cajas); // el administrador no tiene caja: no entra en ninguna
+        Assert.Contains(e.Servicios.Comercio.ConsultarBitacora(e.Admin), b => b.Accion == "Entrega de dinero en cuenta corriente");
+        Assert.Equal(3000m, new Contenedor(e.Rutas).Comercio.BuscarCliente(cliente.Dni)!.Deuda); // quedó guardado
+    }
+
+    [Fact]
     public async Task No_se_da_de_baja_a_un_cliente_con_deuda_pero_si_sin_deuda()
     {
         using var e = new EntornoPantallas();
         var juan = e.CrearEmpleado();
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         e.EntrarComo(e.Admin);
         var pantalla = new ClientesViewModel(e.Contexto);
         await pantalla.Filas.Single().VerCommand.ExecuteAsync(null);
@@ -252,7 +290,7 @@ public class ClientesYVentasTests
         var producto = e.CrearProducto();
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
-        var cliente = CrearCliente(e, juan);
+        var cliente = CrearCliente(e);
         Vender(e, juan, producto, 2, MedioPago.CuentaCorriente, cliente.Dni); // $ 3.000
 
         var pantalla = new VentasViewModel(e.Contexto);

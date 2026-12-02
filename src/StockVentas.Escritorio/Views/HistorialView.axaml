@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             xmlns:soporte="using:StockVentas.Escritorio.Soporte"
              x:Class="StockVentas.Escritorio.Views.HistorialView"
              x:DataType="vm:HistorialViewModel">
   <ScrollViewer>
@@ -13,11 +14,11 @@
           <Grid ColumnDefinitions="*,16,*,16,*,16,*">
             <StackPanel Grid.Column="0">
               <TextBlock Text="Desde (día/mes/año)" Classes="etiqueta" />
-              <TextBox Text="{Binding DesdeTexto}" PlaceholderText="dd/mm/aaaa" />
+              <TextBox Text="{Binding DesdeTexto}" PlaceholderText="dd/mm/aaaa" soporte:MascaraFecha.Activa="True" />
             </StackPanel>
             <StackPanel Grid.Column="2">
               <TextBlock Text="Hasta (día/mes/año)" Classes="etiqueta" />
-              <TextBox Text="{Binding HastaTexto}" PlaceholderText="dd/mm/aaaa" />
+              <TextBox Text="{Binding HastaTexto}" PlaceholderText="dd/mm/aaaa" soporte:MascaraFecha.Activa="True" />
             </StackPanel>
             <StackPanel Grid.Column="4">
               <TextBlock Text="Vendió" Classes="etiqueta" />
@@ -62,7 +63,8 @@
                     <TextBlock Text="{Binding Estado}" Classes="error" IsVisible="{Binding EstaCancelada}" />
                   </StackPanel>
                   <Button Grid.Column="1" Content="Ver ticket" Classes="navegar" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}" />
+                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}"
+                          IsVisible="{Binding TieneTicket}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

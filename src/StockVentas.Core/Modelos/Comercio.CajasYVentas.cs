@@ -262,10 +262,15 @@ public partial class Comercio
         return new ResultadoCancelacion(venta, aviso);
     }
 
-    /// <summary>ticketVenta() del diagrama: el comercio busca la venta y le pide su texto.</summary>
+    /// <summary>
+    /// ticketVenta() del diagrama: el comercio busca la venta y le pide su texto. Las ventas en cuenta corriente no
+    /// generan comprobante de pago (se ven en la cuenta del cliente).
+    /// </summary>
     public string TicketVenta(int numeroVenta)
     {
         var venta = BuscarVenta(numeroVenta) ?? throw new ReglaNegocioException("No se encontró esa venta.");
+        if (!venta.TieneComprobante)
+            throw new ReglaNegocioException("Las ventas en cuenta corriente no generan comprobante de pago: quedan anotadas en la cuenta del cliente.");
         return venta.GenerarTicket();
     }
 }

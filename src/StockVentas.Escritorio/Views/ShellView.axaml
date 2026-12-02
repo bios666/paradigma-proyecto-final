@@ -24,7 +24,7 @@
             </StackPanel>
             <Panel Grid.Column="1" IsVisible="{Binding EsAdministrador}" VerticalAlignment="Center">
               <Button Content="⚠️" Classes="advertencia"
-                      ToolTip.Tip="Advertencias: productos vencidos o por vencer, ventas de productos vencidos e intentos para entrar a la administración"
+                      ToolTip.Tip="Advertencias: productos vencidos o por vencer, productos con poco stock, ventas de productos vencidos e intentos para entrar a la administración"
                       Command="{Binding ActualizarAdvertenciasCommand}">
                 <Button.Flyout>
                   <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="advertencias">
@@ -38,6 +38,7 @@
                       <Border Classes="recuadro" Padding="12">
                         <StackPanel Spacing="4">
                           <TextBlock Text="{Binding ResumenVencimientos}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ResumenStock}" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding TextoIntentosPermitidos}" TextWrapping="Wrap" Margin="0,6,0,0" />
                           <TextBlock Text="{Binding ResumenAdvertencias}" TextWrapping="Wrap" />
                         </StackPanel>

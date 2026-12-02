@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace StockVentas.Core.Utilidades;
@@ -41,6 +42,44 @@ public static class Entradas
 
         fecha = new DateTime(anio, mes, dia);
         return true;
+    }
+
+    /// <summary>
+    /// Arma la fecha «dd/mm/aaaa» mientras se escribe: deja solo los números y pone las barras solas
+    /// («31122026» → «31/12/2026»). Si se acaba de escribir una barra (o guion, punto o espacio) después de un solo
+    /// número, lo completa con un 0 («1/» → «01/»). Mientras se escribe (<paramref name="escribiendo"/>), la barra
+    /// aparece apenas se completa el día o el mes («31» → «31/»); al borrar no se agrega, así se puede seguir borrando.
+    /// </summary>
+    public static string MascaraFecha(string? texto, bool escribiendo)
+    {
+        texto ??= string.Empty;
+        int[] largos = { 2, 2, 4 }; // día, mes y año
+        var partes = new[] { new StringBuilder(), new StringBuilder(), new StringBuilder() };
+        var actual = 0;
+        for (var i = 0; i < texto.Length; i++)
+        {
+            var c = texto[i];
+            if (char.IsAsciiDigit(c))
+            {
+                if (partes[actual].Length == largos[actual])
+                {
+                    if (actual == 2) break; // el año ya está completo
+                    actual++;
+                }
+                partes[actual].Append(c);
+            }
+            else if ((c is '/' or '-' or '.' or ' ') && actual < 2 && partes[actual].Length > 0)
+            {
+                // Solo la barra recién escrita (la última) completa con 0; al borrar en el medio, «0/12» queda así.
+                if (partes[actual].Length == 1 && escribiendo && i == texto.Length - 1) partes[actual].Insert(0, '0');
+                actual++;
+            }
+        }
+
+        var fecha = new StringBuilder(partes[0].ToString());
+        for (var i = 1; i <= actual; i++) fecha.Append('/').Append(partes[i]);
+        if (escribiendo && actual < 2 && partes[actual].Length == largos[actual]) fecha.Append('/');
+        return fecha.ToString();
     }
 
     /// <summary>

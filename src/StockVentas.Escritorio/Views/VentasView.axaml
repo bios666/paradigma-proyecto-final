@@ -51,7 +51,8 @@
                     <TextBlock Text="{Binding Estado}" Classes="error" IsVisible="{Binding EstaCancelada}" />
                   </StackPanel>
                   <Button Grid.Column="1" Content="Ver ticket" Classes="navegar" Margin="0,0,8,0" HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}" />
+                          HorizontalContentAlignment="Center" VerticalAlignment="Center" Command="{Binding VerTicketCommand}"
+                          IsVisible="{Binding TieneTicket}" />
                   <Button Grid.Column="2" Content="Cancelar" Classes="peligro" HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Center" VerticalAlignment="Center"
                           IsVisible="{Binding SePuedeCancelar}" Command="{Binding CancelarCommand}" />

@@ -71,11 +71,16 @@ public class Cliente : Persona
         return aplicado;
     }
 
-    internal MovimientoCuenta Pagar(int idMovimiento, DateTime fecha, decimal monto, int numeroCaja, int dniEmpleado)
+    /// <summary>
+    /// El cliente entrega dinero: se resta de la deuda. Si lo cobró un empleado se anota en qué caja entró; si lo
+    /// recibió el administrador (que no tiene caja), la caja queda vacía.
+    /// </summary>
+    internal MovimientoCuenta Pagar(int idMovimiento, DateTime fecha, decimal monto, int? numeroCaja, int dniEmpleado,
+        string descripcion = "Pago de cuenta corriente")
     {
         RestarDeuda(monto);
         var movimiento = new MovimientoCuenta(idMovimiento, fecha, TipoMovimiento.Pago, monto,
-            "Pago de cuenta corriente", dniEmpleado, numeroCaja: numeroCaja);
+            descripcion, dniEmpleado, numeroCaja: numeroCaja);
         _movimientos.Add(movimiento);
         return movimiento;
     }

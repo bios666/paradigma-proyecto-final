@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:StockVentas.Escritorio.ViewModels"
+             xmlns:soporte="using:StockVentas.Escritorio.Soporte"
              x:Class="StockVentas.Escritorio.Views.ProductosView"
              x:DataType="vm:ProductosViewModel">
   <DockPanel>
@@ -78,24 +79,35 @@
           </StackPanel>
         </Border>
 
-        <!-- ================= Elegir el producto (baja y modificar) ================= -->
-        <Border Classes="tarjeta" IsVisible="{Binding MostrarAyudaElegir}">
-          <TextBlock Text="Buscá el producto arriba, por su descripción o código de barras, y elegilo de la lista." TextWrapping="Wrap" />
+        <!-- ================= Elegir el producto (baja y modificar): lista de productos disponibles ================= -->
+        <Border Classes="tarjeta" IsVisible="{Binding MostrarListaElegir}">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Productos disponibles" Classes="subtitulo" />
+            <TextBlock Classes="secundario" TextWrapping="Wrap"
+                       Text="Elegí el producto de la lista. Para encontrarlo más rápido, escribí arriba su descripción o código de barras." />
+            <TextBlock Text="No hay productos que coincidan con la búsqueda." Classes="secundario" IsVisible="{Binding !HaySugerencias}" />
+            <Border Classes="tabla" IsVisible="{Binding HaySugerencias}">
+              <ItemsControl ItemsSource="{Binding Sugerencias}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FilaElegirProducto">
+                    <Border Classes="renglon">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                          <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Detalle}" Classes="secundario" FontSize="14" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Elegir" Classes="navegar chico" MinWidth="110" HorizontalContentAlignment="Center"
+                                VerticalAlignment="Center" Command="{Binding ElegirCommand}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
         </Border>
-        <Border Classes="sugerencias" IsVisible="{Binding MostrarSugerencias}" Padding="4">
-          <ItemsControl ItemsSource="{Binding Sugerencias}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:FilaElegirProducto">
-                <Button Classes="sugerencia" Command="{Binding ElegirCommand}">
-                  <StackPanel Spacing="1">
-                    <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Detalle}" Classes="secundario" FontSize="14" />
-                  </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </Border>
+        <Button Content="← Elegir otro producto" Classes="enlace" HorizontalAlignment="Left"
+                IsVisible="{Binding MostrarElegirOtro}" Command="{Binding ElegirOtroCommand}" />
 
         <!-- ================= Dar de Alta / Modificar: el formulario ================= -->
         <Border Classes="tarjeta" IsVisible="{Binding MostrarFormulario}">
@@ -116,7 +128,7 @@
               </StackPanel>
               <StackPanel>
                 <TextBlock Text="Fecha de Vencimiento" Classes="etiqueta" />
-                <TextBox Text="{Binding FechaVencimientoTexto}" PlaceholderText="dd/mm/aaaa (opcional)" />
+                <TextBox Text="{Binding FechaVencimientoTexto}" PlaceholderText="dd/mm/aaaa (opcional)" soporte:MascaraFecha.Activa="True" />
               </StackPanel>
             </StackPanel>
 
@@ -172,6 +184,12 @@
               <TextBlock IsVisible="{Binding EnModificar}" Classes="secundario" TextWrapping="Wrap"
                          Text="El stock no se modifica acá: cambia al vender o con «Restock»." />
               <StackPanel>
+                <TextBlock Text="{Binding EtiquetaStockMinimo}" Classes="etiqueta" />
+                <TextBox Text="{Binding StockMinimoTexto}" />
+                <TextBlock Text="Cuando el stock llegue a esta cantidad o menos, aparece una alerta en ⚠️ Advertencias."
+                           Classes="secundario" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+              </StackPanel>
+              <StackPanel>
                 <TextBlock Text="Avisar del vencimiento (días antes)" Classes="etiqueta" />
                 <TextBox Text="{Binding DiasAvisoTexto}" />
               </StackPanel>
@@ -218,21 +236,33 @@
                      Foreground="{DynamicResource Rojo}" IsVisible="{Binding RestockNoRegistrado}" />
           <Button Content="Ir a «Dar de Alta Producto»" Classes="enlace" HorizontalAlignment="Center"
                   IsVisible="{Binding RestockNoRegistrado}" Command="{Binding IrAAltaCommand}" />
-          <TextBlock Text="{Binding RestockMensaje}" Classes="secundario" HorizontalAlignment="Center" IsVisible="{Binding HayRestockSugerencias}" />
+          <TextBlock Text="{Binding RestockMensaje}" Classes="secundario" HorizontalAlignment="Center" TextWrapping="Wrap"
+                     IsVisible="{Binding MostrarRestockAyuda}" />
+          <Button Content="← Elegir otro producto" Classes="enlace" HorizontalAlignment="Center"
+                  IsVisible="{Binding RestockEncontrado}" Command="{Binding ElegirOtroRestockCommand}" />
         </StackPanel>
-        <Border Classes="sugerencias" IsVisible="{Binding HayRestockSugerencias}" Padding="4">
-          <ItemsControl ItemsSource="{Binding RestockSugerencias}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:FilaElegirProducto">
-                <Button Classes="sugerencia" Command="{Binding ElegirCommand}">
-                  <StackPanel Spacing="1">
-                    <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Detalle}" Classes="secundario" FontSize="14" />
-                  </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+        <Border Classes="tarjeta" IsVisible="{Binding HayRestockSugerencias}">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Productos disponibles" Classes="subtitulo" />
+            <Border Classes="tabla">
+              <ItemsControl ItemsSource="{Binding RestockSugerencias}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FilaElegirProducto">
+                    <Border Classes="renglon">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                          <TextBlock Text="{Binding Descripcion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Detalle}" Classes="secundario" FontSize="14" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Elegir" Classes="navegar chico" MinWidth="110" HorizontalContentAlignment="Center"
+                                VerticalAlignment="Center" Command="{Binding ElegirCommand}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+          </StackPanel>
         </Border>
         <Border Classes="tarjeta" IsVisible="{Binding RestockEncontrado}">
           <StackPanel Spacing="12">
@@ -247,7 +277,7 @@
               </StackPanel>
               <StackPanel Grid.Column="4">
                 <TextBlock Text="Fecha de Vencimiento" Classes="etiqueta" />
-                <TextBox Text="{Binding RestockFechaTexto}" PlaceholderText="dd/mm/aaaa (opcional)" />
+                <TextBox Text="{Binding RestockFechaTexto}" PlaceholderText="dd/mm/aaaa (opcional)" soporte:MascaraFecha.Activa="True" />
               </StackPanel>
             </Grid>
             <TextBlock Text="{Binding RestockInfo}" Classes="secundario" TextWrapping="Wrap" />

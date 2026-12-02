@@ -19,7 +19,8 @@ public partial class Comercio
     /// Advertencias para el botón ⚠️ del administrador: el registro de cada intento fallido para entrar a la
     /// administración («Intento 3 de 5»), de cada vez que se superó el límite y de cada venta de un producto
     /// vencido (con quién lo vendió). Del más nuevo al más viejo. Los productos vencidos o por vencer que
-    /// todavía están en stock se piden aparte con <see cref="AvisosDeVencimiento"/>.
+    /// todavía están en stock se piden aparte con <see cref="AvisosDeVencimiento"/>, y los que llegaron a su
+    /// stock mínimo con <see cref="ProductosConPocoStock"/>.
     /// </summary>
     public IReadOnlyList<EntradaBitacora> Advertencias(Empleado? usuario)
     {
@@ -34,7 +35,7 @@ public partial class Comercio
         var admin = ExigirAdministrador(usuario);
         var hoy = _reloj.Ahora;
         return Advertencias(admin).Count(e => !admin.VioEvento(e.Fecha)) +
-               AvisosDeVencimiento.Count(p => !admin.VioVencimiento(p.ClaveAvisoVencimiento(hoy)));
+               AvisosDeProductos(hoy).Count(clave => !admin.VioAviso(clave));
     }
 
     /// <summary>«Marcar como visto»: todo lo que hay hasta ahora deja de contarse como nuevo.</summary>
@@ -42,8 +43,13 @@ public partial class Comercio
     {
         var admin = ExigirAdministrador(usuario);
         var hoy = _reloj.Ahora;
-        admin.MarcarAdvertenciasVistas(hoy, AvisosDeVencimiento.Select(p => p.ClaveAvisoVencimiento(hoy)));
+        admin.MarcarAdvertenciasVistas(hoy, AvisosDeProductos(hoy));
     }
+
+    /// <summary>Los avisos de los productos que hay hoy: vencidos o por vencer, y con poco stock (o sin stock).</summary>
+    private IEnumerable<string> AvisosDeProductos(DateTime hoy) =>
+        AvisosDeVencimiento.Select(p => p.ClaveAvisoVencimiento(hoy))
+            .Concat(ProductosConPocoStock.Select(p => p.ClaveAvisoStock));
 
     /// <summary>Anota el intento fallido y, si fue el último permitido, también el bloqueo.</summary>
     private void AnotarIntentoFallido(string clave, string conQue)
@@ -121,6 +127,7 @@ public partial class Comercio
         }
 
         _intentos.Remove(ClaveAdministrador);
+        administrador.ActualizarContrasenaAnterior(contrasena!, _hasher);
         return administrador;
     }
 
@@ -196,6 +203,7 @@ public partial class Comercio
         }
 
         _intentos.Remove(clave);
+        empleado.ActualizarContrasenaAnterior(contrasena!, _hasher);
         return empleado;
     }
 
@@ -278,7 +286,7 @@ public partial class Comercio
     }
 
     /// <summary>
-    /// modificarEmpleado() del diagrama: datos, horas, sueldo y, si se escribe, una contraseña nueva.
+    /// modificarEmpleado() del diagrama: nombre, apellido, usuario y, si se escribe, una contraseña nueva.
     /// Valida todo antes de cambiar nada, así un error no deja al empleado a medio modificar.
     /// </summary>
     public Empleado ModificarEmpleado(Empleado? usuario, int dniEmpleado, CambiosEmpleado cambios)
@@ -293,14 +301,11 @@ public partial class Comercio
         Validador.TextoObligatorio(cambios.Usuario, "El usuario");
         if (_empleados.Any(e => !ReferenceEquals(e, empleado) && e.SeLlama(cambios.Usuario)))
             throw new ReglaNegocioException("Ese nombre de usuario ya está en uso. Elegí otro.");
-        Validador.MontoNoNegativo(cambios.HorasTrabajadas, "Las horas trabajadas");
-        Validador.MontoNoNegativo(cambios.Sueldo, "El sueldo");
         var cambiaContrasena = !string.IsNullOrEmpty(cambios.ContrasenaNueva);
         if (cambiaContrasena) Validador.Contrasena(cambios.ContrasenaNueva);
 
         var antes = $"{empleado.NombreCompleto} (usuario {empleado.Usuario})";
         empleado.Modificar(cambios.Nombre, cambios.Apellido, cambios.Usuario);
-        empleado.CargarHorasYSueldo(cambios.HorasTrabajadas, cambios.Sueldo);
         if (cambiaContrasena) empleado.CambiarContrasena(cambios.ContrasenaNueva, _hasher);
 
         Registrar(admin, "Modificación de empleado",
@@ -321,10 +326,13 @@ public partial class Comercio
 
     // ================= Clientes =================
 
-    /// <summary>Alta de cliente. Si existía y estaba dado de baja, se reactiva con los datos nuevos.</summary>
+    /// <summary>
+    /// Alta de cliente (abre su cuenta corriente). Solo el administrador: el empleado únicamente cambia la deuda
+    /// (vendiendo a cuenta corriente o cobrando una entrega). Si existía y estaba dado de baja, se reactiva.
+    /// </summary>
     public Cliente AnadirCliente(Empleado? usuario, string nombre, string apellido, int dni)
     {
-        ExigirSesion(usuario);
+        var admin = ExigirAdministrador(usuario);
         if (BuscarEmpleado(dni) != null)
             throw new ReglaNegocioException("Ese DNI pertenece a un empleado. Una persona no puede ser empleado y cliente a la vez.");
 
@@ -334,11 +342,13 @@ public partial class Comercio
             if (existente.Activo)
                 throw new ReglaNegocioException("Ya hay un cliente registrado con ese DNI.");
             existente.Reactivar(nombre, apellido);
+            Registrar(admin, "Alta de cliente", $"Se volvió a dar de alta a {existente.NombreCompleto} (DNI {existente.Dni}).");
             return existente;
         }
 
         var cliente = new Cliente(nombre, apellido, dni);
         _clientes.Add(cliente);
+        Registrar(admin, "Alta de cliente", $"Se creó la cuenta corriente de {cliente.NombreCompleto} (DNI {cliente.Dni}).");
         return cliente;
     }
 
@@ -363,10 +373,25 @@ public partial class Comercio
         return ClienteActivo(dniCliente);
     }
 
-    /// <summary>modificarCuentaCorriente() del empleado: cobra un pago que entra como efectivo en su caja.</summary>
+    /// <summary>
+    /// modificarCuentaCorriente(): el cliente entrega dinero y se resta de su deuda. Si lo cobra un empleado, entra
+    /// como efectivo en su caja (tiene que tenerla abierta). Si lo recibe el administrador, que no tiene caja, solo
+    /// baja la deuda y queda anotado en el registro de operaciones.
+    /// </summary>
     public MovimientoCuenta RegistrarPago(Empleado? usuario, int dniCliente, decimal monto)
     {
-        var empleado = ExigirVendedor(usuario);
+        var quien = ExigirSesion(usuario);
+        if (quien.EsAdministrador)
+        {
+            var deudor = ClienteActivo(dniCliente);
+            var entrega = deudor.Pagar(SiguienteIdMovimiento(), _reloj.Ahora, monto, null, quien.Dni,
+                "Entrega de dinero (la recibió el administrador)");
+            Registrar(quien, "Entrega de dinero en cuenta corriente",
+                $"{deudor.NombreCompleto} entregó {Formato.Moneda(monto)}. Ahora debe {Formato.Moneda(deudor.Deuda)}.");
+            return entrega;
+        }
+
+        var empleado = ExigirVendedor(quien);
         var caja = CajaAbiertaDe(empleado.Dni)
             ?? throw new ReglaNegocioException("Para cobrar un pago primero tenés que abrir tu caja.");
         var cliente = ClienteActivo(dniCliente);

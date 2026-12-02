@@ -16,6 +16,9 @@ public partial class NuevaVentaViewModel : ViewModelBase
     [ObservableProperty] private bool _hayCaja;
     [ObservableProperty] private bool _hayLineas;
 
+    /// <summary>Aviso de la última venta en cuenta corriente (esas ventas no generan comprobante de pago).</summary>
+    [ObservableProperty] private string? _mensajeOk;
+
     // Búsqueda de productos (las coincidencias se muestran debajo de la lupa mientras se escribe)
     [ObservableProperty] private string _busqueda = string.Empty;
     [ObservableProperty] private bool _mostrarSugerencias;
@@ -68,14 +71,11 @@ public partial class NuevaVentaViewModel : ViewModelBase
     [ObservableProperty] private string _vueltoMonto = Formato.Moneda(0);
     [ObservableProperty] private bool _faltaDinero;
 
-    // Cuenta corriente
+    // Cuenta corriente (los clientes los da de alta el administrador)
     [ObservableProperty] private bool _esCuentaCorriente;
     [ObservableProperty] private string _busquedaCliente = string.Empty;
     [ObservableProperty] private FilaCliente? _clienteElegido;
     [ObservableProperty] private string _textoCliente = "Elegí un cliente de la lista.";
-    [ObservableProperty] private string _nuevoNombre = string.Empty;
-    [ObservableProperty] private string _nuevoApellido = string.Empty;
-    [ObservableProperty] private string _nuevoDni = string.Empty;
     public ObservableCollection<FilaCliente> Clientes { get; } = new();
 
     public NuevaVentaViewModel(ContextoApp contexto) : base(contexto)
@@ -164,6 +164,7 @@ public partial class NuevaVentaViewModel : ViewModelBase
 
     private void AbrirPanel(Producto producto)
     {
+        MensajeOk = null;
         _codigoPanel = producto.Codigo;
         PanelDescripcion = producto.Descripcion + (producto.Marca.Length > 0 ? " " + producto.Marca : "");
         // Por peso, el precio se muestra con su referencia («$ 1.950,00 / kg») para que se entienda qué es.
@@ -372,33 +373,16 @@ public partial class NuevaVentaViewModel : ViewModelBase
         ClienteElegido = Clientes.FirstOrDefault(c => c.Dni == elegido) ?? ClienteElegido;
     }
 
-    [RelayCommand]
-    private async Task CrearClienteAsync() => await EjecutarAsync(async () =>
-    {
-        MensajeError = null;
-        if (!Entradas.TryEntero(NuevoDni, out var dni))
-        {
-            MensajeError = "El DNI del cliente debe tener solo números.";
-            return;
-        }
-
-        var usuario = Contexto.Sesion.Usuario;
-        var (nombre, apellido) = (NuevoNombre, NuevoApellido);
-        Contexto.Servicios.Ejecutar(c => c.AnadirCliente(usuario, nombre, apellido, dni));
-
-        NuevoNombre = NuevoApellido = NuevoDni = string.Empty;
-        BusquedaCliente = dni.ToString();
-        BuscarClientes();
-        ClienteElegido = Clientes.FirstOrDefault(c => c.Dni == dni);
-        await Task.CompletedTask;
-    });
-
     // ================= Confirmar =================
 
+    /// <summary>
+    /// Registra la venta. Muestra el comprobante, salvo en cuenta corriente: el cliente no pagó, solo suma deuda,
+    /// así que no se genera comprobante de pago (la venta queda en la cuenta del cliente).
+    /// </summary>
     [RelayCommand]
     private async Task ConfirmarAsync() => await EjecutarAsync(async () =>
     {
-        MensajeError = null;
+        MensajeError = MensajeOk = null;
         if (_carrito == null) return;
 
         decimal? recibido = null;
@@ -439,6 +423,15 @@ public partial class NuevaVentaViewModel : ViewModelBase
             // Se arma un carrito nuevo con los mismos productos para que se pueda reintentar.
             ReconstruirCarrito(copiaDelCarrito);
             throw;
+        }
+
+        if (!venta.TieneComprobante)
+        {
+            var cliente = Comercio.BuscarCliente(venta.DniCliente ?? 0);
+            EmpezarVentaNueva();
+            MensajeOk = $"Venta registrada en la cuenta corriente de {cliente?.NombreCompleto} por {Formato.Moneda(venta.Total)}. " +
+                        $"Ahora debe {Formato.Moneda(cliente?.Deuda ?? 0)}. No se genera comprobante de pago.";
+            return;
         }
 
         var ticket = Comercio.TicketVenta(venta.NumeroVenta);

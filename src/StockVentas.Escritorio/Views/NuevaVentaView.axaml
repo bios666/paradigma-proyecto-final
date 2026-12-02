@@ -195,7 +195,7 @@
                     </StackPanel>
                   </Grid>
 
-                  <!-- Cuenta corriente: elegir o crear el cliente -->
+                  <!-- Cuenta corriente: elegir el cliente (los da de alta el administrador) -->
                   <StackPanel Spacing="8" IsVisible="{Binding EsCuentaCorriente}">
                     <TextBlock Text="Cliente (buscalo por nombre o DNI)" Classes="etiquetaVenta" FontWeight="SemiBold" />
                     <TextBox Text="{Binding BusquedaCliente}" Classes="campoVenta" />
@@ -210,14 +210,8 @@
                       </ListBox.ItemTemplate>
                     </ListBox>
                     <TextBlock Text="{Binding TextoCliente}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <Expander Header="El cliente no está: crear uno nuevo">
-                      <Grid ColumnDefinitions="*,10,*,10,*,10,Auto" Margin="0,8,0,0">
-                        <TextBox Grid.Column="0" Text="{Binding NuevoNombre}" Classes="campoVenta" PlaceholderText="Nombre" />
-                        <TextBox Grid.Column="2" Text="{Binding NuevoApellido}" Classes="campoVenta" PlaceholderText="Apellido" />
-                        <TextBox Grid.Column="4" Text="{Binding NuevoDni}" Classes="campoVenta" PlaceholderText="DNI (solo números)" />
-                        <Button Grid.Column="6" Content="Crear cliente" Classes="navegar chico" Command="{Binding CrearClienteCommand}" />
-                      </Grid>
-                    </Expander>
+                    <TextBlock Text="Si el cliente no está en la lista, pedile al administrador que le abra la cuenta corriente."
+                               Classes="secundario" TextWrapping="Wrap" />
                   </StackPanel>
                 </StackPanel>
               </Border>
@@ -229,6 +223,8 @@
           <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center" Margin="0,0,16,0">
             <TextBlock Text="{Binding MensajeError}" Classes="error"
                        IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding MensajeOk}" Foreground="{DynamicResource Verde}" FontWeight="SemiBold" TextWrapping="Wrap"
+                       IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Text="{Binding VueltoTexto}" Classes="error"
                        IsVisible="{Binding FaltaDinero}" />
           </StackPanel>

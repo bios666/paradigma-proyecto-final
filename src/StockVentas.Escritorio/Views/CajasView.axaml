@@ -47,7 +47,7 @@
         <StackPanel Spacing="10">
           <TextBlock Text="Cajas cerradas" Classes="subtitulo" />
           <TextBlock Classes="secundario" TextWrapping="Wrap"
-                     Text="Las últimas 30. Si al cerrar se escribió mal un monto, tocá «Corregir»: se ve el motivo de la última corrección." />
+                     Text="Las últimas 30. Si al cerrar se escribió mal un monto, tocá «Corregir»: se ve qué monto se corrigió, cómo quedó y el motivo." />
           <ItemsControl ItemsSource="{Binding Cerradas}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FilaCajaCerrada">

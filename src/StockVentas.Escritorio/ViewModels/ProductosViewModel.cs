@@ -27,8 +27,8 @@ public partial class ProductosViewModel : ViewModelBase
     public bool EnModificar => Pestana == PestanaProductos.Modificar;
     public bool EnRestock => Pestana == PestanaProductos.Restock;
 
-    /// <summary>El buscador de arriba sirve para el listado y para elegir qué producto dar de baja o modificar.</summary>
-    public bool MostrarBuscador => Pestana is PestanaProductos.Listado or PestanaProductos.Baja or PestanaProductos.Modificar;
+    /// <summary>El buscador de arriba filtra el listado y la lista de productos para dar de baja o modificar.</summary>
+    public bool MostrarBuscador => EnListado || MostrarListaElegir;
 
     /// <summary>El formulario completo se ve al dar de alta y, una vez elegido el producto, al modificar.</summary>
     public bool MostrarFormulario => EnAlta || (EnModificar && HayElegido);
@@ -36,8 +36,11 @@ public partial class ProductosViewModel : ViewModelBase
     public bool MostrarConfirmarModificacion => EnModificar && HayElegido;
     public bool MostrarBaja => EnBaja && HayElegido;
 
-    /// <summary>Dar de baja o modificar, todavía sin elegir el producto: se explica cómo buscarlo.</summary>
-    public bool MostrarAyudaElegir => (EnBaja || EnModificar) && !HayElegido;
+    /// <summary>Dar de baja o modificar, todavía sin elegir el producto: se ve la lista de productos disponibles.</summary>
+    public bool MostrarListaElegir => (EnBaja || EnModificar) && !HayElegido;
+
+    /// <summary>Ya se eligió el producto a dar de baja o modificar: se puede volver a la lista para elegir otro.</summary>
+    public bool MostrarElegirOtro => (EnBaja || EnModificar) && HayElegido;
 
     partial void OnPestanaChanged(PestanaProductos value)
     {
@@ -46,7 +49,6 @@ public partial class ProductosViewModel : ViewModelBase
         OnPropertyChanged(nameof(EnBaja));
         OnPropertyChanged(nameof(EnModificar));
         OnPropertyChanged(nameof(EnRestock));
-        OnPropertyChanged(nameof(MostrarBuscador));
         AvisarCambiosDeVista();
     }
 
@@ -55,7 +57,9 @@ public partial class ProductosViewModel : ViewModelBase
         OnPropertyChanged(nameof(MostrarFormulario));
         OnPropertyChanged(nameof(MostrarConfirmarModificacion));
         OnPropertyChanged(nameof(MostrarBaja));
-        OnPropertyChanged(nameof(MostrarAyudaElegir));
+        OnPropertyChanged(nameof(MostrarListaElegir));
+        OnPropertyChanged(nameof(MostrarElegirOtro));
+        OnPropertyChanged(nameof(MostrarBuscador));
     }
 
     [RelayCommand] private void VerListado() => CambiarA(PestanaProductos.Listado);
@@ -73,6 +77,7 @@ public partial class ProductosViewModel : ViewModelBase
         LimpiarFormulario();
         LimpiarRestock();
         ActualizarListado();
+        ActualizarSugerencias();
     }
 
     public ProductosViewModel(ContextoApp contexto) : base(contexto)
@@ -130,8 +135,9 @@ public partial class ProductosViewModel : ViewModelBase
 
     // ================= Elegir el producto (dar de baja y modificar) =================
 
+    /// <summary>Productos disponibles para elegir (todos, o los que coinciden con el buscador de arriba).</summary>
     public ObservableCollection<FilaElegirProducto> Sugerencias { get; } = new();
-    [ObservableProperty] private bool _mostrarSugerencias;
+    [ObservableProperty] private bool _haySugerencias;
 
     private long? _codigoElegido;
     [ObservableProperty] private bool _hayElegido;
@@ -147,12 +153,12 @@ public partial class ProductosViewModel : ViewModelBase
     private void ActualizarSugerencias()
     {
         Sugerencias.Clear();
-        if (!string.IsNullOrWhiteSpace(Busqueda))
+        if (MostrarListaElegir)
         {
-            foreach (var producto in Comercio.BuscarProductos(Busqueda).Take(8))
+            foreach (var producto in Comercio.BuscarProductos(Busqueda).Take(500))
                 Sugerencias.Add(new FilaElegirProducto(producto, Elegir));
         }
-        MostrarSugerencias = Sugerencias.Count > 0;
+        HaySugerencias = Sugerencias.Count > 0;
     }
 
     private Task Elegir(FilaElegirProducto fila)
@@ -175,8 +181,8 @@ public partial class ProductosViewModel : ViewModelBase
                       $"Precio de venta: {Formato.Precio(producto.PrecioFinal, producto.UnidadMedida)} · {producto.Categoria}";
         if (EnModificar) CargarFormulario(producto);
         HayElegido = true;
-        MostrarSugerencias = false;
         Sugerencias.Clear();
+        HaySugerencias = false;
     }
 
     private void QuitarElegido()
@@ -184,8 +190,16 @@ public partial class ProductosViewModel : ViewModelBase
         _codigoElegido = null;
         HayElegido = false;
         BajaDescripcion = BajaCodigoBarras = BajaProveedor = BajaDetalle = string.Empty;
-        Sugerencias.Clear();
-        MostrarSugerencias = false;
+    }
+
+    /// <summary>«Elegir otro producto»: vuelve a la lista sin guardar nada.</summary>
+    [RelayCommand]
+    private void ElegirOtro()
+    {
+        MensajeError = MensajeOk = null;
+        QuitarElegido();
+        LimpiarFormulario();
+        ActualizarSugerencias();
     }
 
     // ================= Formulario (dar de alta y modificar) =================
@@ -196,6 +210,7 @@ public partial class ProductosViewModel : ViewModelBase
     [ObservableProperty] private string _fechaVencimientoTexto = string.Empty;
     [ObservableProperty] private string _marca = string.Empty;
     [ObservableProperty] private string _stockInicialTexto = "0";
+    [ObservableProperty] private string _stockMinimoTexto = StockMinimoInicial;
     [ObservableProperty] private string _diasAvisoTexto = DiasAvisoInicial;
 
     public ObservableCollection<string> Categorias { get; } = new();
@@ -214,11 +229,13 @@ public partial class ProductosViewModel : ViewModelBase
     [ObservableProperty] private string _precioPorGramoTexto = string.Empty;
 
     private static readonly string DiasAvisoInicial = ReglasSistema.DiasAvisoVencimientoInicial.ToString();
+    private static readonly string StockMinimoInicial = ReglasSistema.UmbralPocoStockInicial.ToString();
 
     public bool PorPeso => UnidadElegida?.Unidad == UnidadMedida.Kg;
     public string EtiquetaCosto => PorPeso ? "Precio de costo por kg" : "Precio de costo por unidad";
     public string EtiquetaPrecio => PorPeso ? "Precio de venta por kg" : "Precio de venta por unidad";
     public string EtiquetaStock => PorPeso ? "Stock inicial (kg)" : "Stock inicial (unidades)";
+    public string EtiquetaStockMinimo => PorPeso ? "Stock mínimo para el aviso (kg)" : "Stock mínimo para el aviso (unidades)";
 
     partial void OnUnidadElegidaChanged(OpcionUnidad? value)
     {
@@ -227,6 +244,7 @@ public partial class ProductosViewModel : ViewModelBase
         OnPropertyChanged(nameof(EtiquetaCosto));
         OnPropertyChanged(nameof(EtiquetaPrecio));
         OnPropertyChanged(nameof(EtiquetaStock));
+        OnPropertyChanged(nameof(EtiquetaStockMinimo));
         Recalcular();
     }
 
@@ -323,7 +341,7 @@ public partial class ProductosViewModel : ViewModelBase
     }
 
     /// <summary>Lee el formulario. Devuelve null y deja el mensaje de error si algo está mal escrito.</summary>
-    private DatosProducto? LeerFormulario(decimal stockInicial, int umbralPocoStock)
+    private DatosProducto? LeerFormulario(decimal stockInicial)
     {
         if (!Entradas.TryMonto(CostoTexto, out var costo) || costo <= 0)
         {
@@ -352,6 +370,22 @@ public partial class ProductosViewModel : ViewModelBase
             return null;
         }
 
+        decimal stockMinimo;
+        if (PorPeso)
+        {
+            if (!Entradas.TryNumero(StockMinimoTexto, out stockMinimo))
+            {
+                MensajeError = "Escribí el stock mínimo en kg, con números (por ejemplo 2 o 0,5). Cuando quede esa cantidad o menos, se avisa.";
+                return null;
+            }
+        }
+        else if (!Entradas.TryEntero(StockMinimoTexto, out var unidadesMinimas))
+        {
+            MensajeError = "Escribí el stock mínimo con un número entero de unidades (por ejemplo 5). Cuando queden esas o menos, se avisa.";
+            return null;
+        }
+        else stockMinimo = unidadesMinimas;
+
         if (!Entradas.TryEntero(DiasAvisoTexto, out var diasAviso))
         {
             MensajeError = "Escribí con cuántos días de anticipación avisar el vencimiento, con un número (por ejemplo 7).";
@@ -368,7 +402,7 @@ public partial class ProductosViewModel : ViewModelBase
             vence = fecha;
         }
         return new DatosProducto(Descripcion, Categoria ?? string.Empty, Proveedor, costo, margen,
-            string.IsNullOrWhiteSpace(CodigoBarras) ? null : CodigoBarras, umbralPocoStock,
+            string.IsNullOrWhiteSpace(CodigoBarras) ? null : CodigoBarras, stockMinimo,
             CantidadInicial: stockInicial, Marca: Marca, FechaVencimiento: vence, DiasAvisoVencimiento: diasAviso,
             UnidadMedida: UnidadElegida?.Unidad ?? UnidadMedida.Unidad);
     }
@@ -390,6 +424,7 @@ public partial class ProductosViewModel : ViewModelBase
         CodigoBarras = producto.CodigoBarras ?? string.Empty;
         FechaVencimientoTexto = producto.FechaVencimiento is { } vence ? Formato.Dia(vence) : string.Empty;
         DiasAvisoTexto = producto.DiasAvisoVencimiento.ToString();
+        StockMinimoTexto = Formato.CantidadEditable(producto.UmbralPocoStock);
     }
 
     private void LimpiarFormulario()
@@ -406,6 +441,7 @@ public partial class ProductosViewModel : ViewModelBase
         GananciaInvalida = false;
         PrecioPorGramoTexto = string.Empty;
         StockInicialTexto = "0";
+        StockMinimoTexto = StockMinimoInicial;
         DiasAvisoTexto = DiasAvisoInicial;
     }
 
@@ -431,7 +467,7 @@ public partial class ProductosViewModel : ViewModelBase
         }
         else stock = unidades;
 
-        var datos = LeerFormulario(stock, ReglasSistema.UmbralPocoStockInicial);
+        var datos = LeerFormulario(stock);
         if (datos == null) return;
 
         var admin = Contexto.Sesion.Usuario;
@@ -456,10 +492,8 @@ public partial class ProductosViewModel : ViewModelBase
             MensajeError = "Primero buscá y elegí el producto que querés modificar.";
             return;
         }
-        var actual = Comercio.BuscarProducto(codigo) ?? throw new ReglaNegocioException("Ese producto ya no está disponible.");
-
-        // El stock no se modifica acá (cambia vendiendo o con «Restock»); el aviso de poco stock se conserva.
-        var datos = LeerFormulario(0, actual.UmbralPocoStock);
+        // El stock no se modifica acá: cambia vendiendo o con «Restock».
+        var datos = LeerFormulario(0);
         if (datos == null) return;
 
         var admin = Contexto.Sesion.Usuario;
@@ -470,6 +504,7 @@ public partial class ProductosViewModel : ViewModelBase
         LimpiarFormulario();
         CargarCategorias();
         ActualizarListado();
+        ActualizarSugerencias();
         await Task.CompletedTask;
     });
 
@@ -495,6 +530,7 @@ public partial class ProductosViewModel : ViewModelBase
         MensajeOk = $"Se dio de baja «{descripcion}».";
         QuitarElegido();
         ActualizarListado();
+        ActualizarSugerencias();
     });
 
     // ================= Restock =================
@@ -503,6 +539,9 @@ public partial class ProductosViewModel : ViewModelBase
     [ObservableProperty] private string _restockCodigoBarras = string.Empty;
     public ObservableCollection<FilaElegirProducto> RestockSugerencias { get; } = new();
     [ObservableProperty] private bool _hayRestockSugerencias;
+
+    /// <summary>Se está eligiendo de la lista: el mensaje explica qué hacer.</summary>
+    [ObservableProperty] private bool _mostrarRestockAyuda;
 
     private long? _codigoRestock;
     [ObservableProperty] private bool _restockEncontrado;
@@ -523,7 +562,8 @@ public partial class ProductosViewModel : ViewModelBase
 
     /// <summary>
     /// Busca mientras se escribe: por código de barras exacto o por descripción (exacta, o una sola coincidencia).
-    /// Si hay varias, se elige de la lista; si no hay ninguna, el producto no está registrado.
+    /// Sin escribir nada se ven todos los productos disponibles; si hay varias coincidencias, se ven esas. En los
+    /// dos casos se elige de la lista. Si no hay ninguna, el producto no está registrado.
     /// </summary>
     private void BuscarParaRestock()
     {
@@ -531,11 +571,21 @@ public partial class ProductosViewModel : ViewModelBase
         RestockEncontrado = RestockNoRegistrado = false;
         RestockMensaje = RestockInfo = RestockPrecioNuevo = string.Empty;
         RestockSugerencias.Clear();
-        HayRestockSugerencias = false;
+        HayRestockSugerencias = MostrarRestockAyuda = false;
+        if (!EnRestock) return;
 
         var codigoBarras = RestockCodigoBarras.Trim();
         var descripcion = RestockDescripcion.Trim();
-        if (codigoBarras.Length == 0 && descripcion.Length == 0) return;
+        if (codigoBarras.Length == 0 && descripcion.Length == 0)
+        {
+            foreach (var p in Comercio.BuscarProductos(null).Take(500)) RestockSugerencias.Add(new FilaElegirProducto(p, ElegirParaRestock));
+            HayRestockSugerencias = RestockSugerencias.Count > 0;
+            MostrarRestockAyuda = true;
+            RestockMensaje = HayRestockSugerencias
+                ? "Elegí el producto de la lista, o escribí su descripción o código de barras."
+                : "Todavía no hay productos. Dalos de alta en «Dar de Alta Producto».";
+            return;
+        }
 
         var producto = codigoBarras.Length > 0 ? Comercio.BuscarProducto(codigoBarras) : null;
         if (producto == null && descripcion.Length > 0)
@@ -547,8 +597,8 @@ public partial class ProductosViewModel : ViewModelBase
                        ?? (coincidencias.Count == 1 ? coincidencias[0] : null);
             if (producto == null && coincidencias.Count > 1)
             {
-                foreach (var p in coincidencias.Take(8)) RestockSugerencias.Add(new FilaElegirProducto(p, ElegirParaRestock));
-                HayRestockSugerencias = true;
+                foreach (var p in coincidencias.Take(500)) RestockSugerencias.Add(new FilaElegirProducto(p, ElegirParaRestock));
+                HayRestockSugerencias = MostrarRestockAyuda = true;
                 RestockMensaje = "Hay varios productos con esa descripción: elegí uno.";
                 return;
             }
@@ -569,7 +619,7 @@ public partial class ProductosViewModel : ViewModelBase
         if (producto != null)
         {
             RestockSugerencias.Clear();
-            HayRestockSugerencias = false;
+            HayRestockSugerencias = MostrarRestockAyuda = false;
             MostrarEncontrado(producto);
         }
         return Task.CompletedTask;
@@ -599,6 +649,14 @@ public partial class ProductosViewModel : ViewModelBase
         if (!Entradas.TryMonto(RestockCostoTexto, out var costo) || costo <= 0 || costo == producto.PrecioCosto) return;
         RestockPrecioNuevo = $"Con ese costo, el precio de venta pasa de {Formato.Precio(producto.PrecioFinal, producto.UnidadMedida)} " +
                              $"a {Formato.Precio(Calculo.PrecioFinal(costo, producto.MargenGanancia), producto.UnidadMedida)} (mismo margen).";
+    }
+
+    /// <summary>«Elegir otro producto»: vuelve a la lista de productos sin reponer nada.</summary>
+    [RelayCommand]
+    private void ElegirOtroRestock()
+    {
+        MensajeError = MensajeOk = null;
+        LimpiarRestock();
     }
 
     /// <summary>«Producto NO registrado»: lleva a «Dar de Alta Producto» con lo que se escribió.</summary>
@@ -669,9 +727,11 @@ public partial class ProductosViewModel : ViewModelBase
         await Task.CompletedTask;
     });
 
+    /// <summary>Deja todo vacío y vuelve a mostrar la lista de productos.</summary>
     private void LimpiarRestock()
     {
-        RestockDescripcion = RestockCodigoBarras = string.Empty; // vuelve a buscar y deja todo vacío
+        RestockDescripcion = RestockCodigoBarras = string.Empty;
         RestockCantidadTexto = RestockCostoTexto = RestockFechaTexto = RestockPrecioNuevo = string.Empty;
+        BuscarParaRestock();
     }
 }

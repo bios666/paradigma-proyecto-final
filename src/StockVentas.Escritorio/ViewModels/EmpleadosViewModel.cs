@@ -2,7 +2,7 @@ using StockVentas.Escritorio.Soporte;
 
 namespace StockVentas.Escritorio.ViewModels;
 
-/// <summary>Empleados (administrador): crear, editar (datos, horas, sueldo, contraseña) y dar de baja.</summary>
+/// <summary>Empleados (administrador): crear, editar (nombre, apellido, usuario y contraseña) y dar de baja.</summary>
 public partial class EmpleadosViewModel : ViewModelBase
 {
     public ObservableCollection<FilaEmpleado> Filas { get; } = new();
@@ -22,8 +22,6 @@ public partial class EmpleadosViewModel : ViewModelBase
     [ObservableProperty] private string _editarNombre = string.Empty;
     [ObservableProperty] private string _editarApellido = string.Empty;
     [ObservableProperty] private string _editarUsuario = string.Empty;
-    [ObservableProperty] private string _editarHorasTexto = string.Empty;
-    [ObservableProperty] private string _editarSueldoTexto = string.Empty;
     [ObservableProperty] private string _editarContrasena = string.Empty;
     [ObservableProperty] private string? _errorEdicion;
 
@@ -74,8 +72,6 @@ public partial class EmpleadosViewModel : ViewModelBase
         EditarNombre = empleado.Nombre;
         EditarApellido = empleado.Apellido;
         EditarUsuario = empleado.Usuario;
-        EditarHorasTexto = Formato.NumeroEditable(empleado.HorasTrabajadas);
-        EditarSueldoTexto = Formato.NumeroEditable(empleado.Sueldo);
         EditarContrasena = string.Empty;
         Editando = true;
         return Task.CompletedTask;
@@ -96,19 +92,9 @@ public partial class EmpleadosViewModel : ViewModelBase
         ErrorEdicion = null;
         MensajeOk = null;
         if (_dniEditando is not { } dni) return;
-        if (!Entradas.TryMonto(EditarHorasTexto, out var horas))
-        {
-            ErrorEdicion = "Escribí las horas trabajadas con números (por ejemplo 40 o 37,5). Si no hay, escribí 0.";
-            return;
-        }
-        if (!Entradas.TryMonto(EditarSueldoTexto, out var sueldo))
-        {
-            ErrorEdicion = "Escribí el último sueldo con números (por ejemplo 450000). Si no hay, escribí 0.";
-            return;
-        }
 
         var admin = Contexto.Sesion.Usuario;
-        var cambios = new CambiosEmpleado(EditarNombre, EditarApellido, EditarUsuario, horas, sueldo,
+        var cambios = new CambiosEmpleado(EditarNombre, EditarApellido, EditarUsuario,
             string.IsNullOrEmpty(EditarContrasena) ? null : EditarContrasena);
         var empleado = Contexto.Servicios.Ejecutar(c => c.ModificarEmpleado(admin, dni, cambios));
 

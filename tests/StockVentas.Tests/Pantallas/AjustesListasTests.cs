@@ -78,9 +78,9 @@ public class AjustesListasTests
         using var e = new EntornoPantallas();
         var hoy = e.Servicios.Comercio.Ahora.Date;
         e.Servicios.Ejecutar(c => c.AnadirProducto(e.Admin, new DatosProducto("Yogur", "Almacén", "Prov", 100m, 50m,
-            CantidadInicial: 5, FechaVencimiento: hoy.AddDays(-10))));             // vencido hace 10 días
+            CantidadInicial: 5, FechaVencimiento: hoy.AddDays(-10), UmbralPocoStock: 1)));   // vencido hace 10 días
         e.Servicios.Ejecutar(c => c.AnadirProducto(e.Admin, new DatosProducto("Leche", "Almacén", "Prov", 100m, 50m,
-            CantidadInicial: 5, FechaVencimiento: hoy.AddDays(2))));               // vence en 2 días
+            CantidadInicial: 5, FechaVencimiento: hoy.AddDays(2), UmbralPocoStock: 1)));     // vence en 2 días
         Assert.Throws<ReglaNegocioException>(() => e.Servicios.Comercio.IniciarSesionAdministrador("mal")); // intento de hoy
         e.Servicios.Guardar();
         e.EntrarComo(e.Admin);

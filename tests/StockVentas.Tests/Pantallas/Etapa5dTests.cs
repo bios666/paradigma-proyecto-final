@@ -185,9 +185,10 @@ public class Etapa5dTests
         e.EntrarComo(e.Admin);
         var pantalla = new ProductosViewModel(e.Contexto);
 
-        // «Modificar Producto»: sin elegir, no hay formulario; se busca arriba y se elige de la lista.
+        // «Modificar Producto»: sin elegir, no hay formulario; se ve la lista de productos disponibles.
         pantalla.VerModificarCommand.Execute(null);
-        Assert.True(pantalla.MostrarAyudaElegir);
+        Assert.True(pantalla.MostrarListaElegir);
+        Assert.Equal(2, pantalla.Sugerencias.Count);
         Assert.False(pantalla.MostrarFormulario);
         await EntornoPantallas.Elegir(pantalla, "7790001");
         Assert.True(pantalla.HayElegido);
@@ -237,12 +238,7 @@ public class Etapa5dTests
         Assert.True(pantalla.Editando);
         Assert.Equal("juan", pantalla.EditarUsuario);
 
-        pantalla.EditarHorasTexto = "muchas";
-        await pantalla.GuardarCambiosCommand.ExecuteAsync(null);
-        Assert.Contains("horas", pantalla.ErrorEdicion);
-
         // Usuario repetido: no cambia nada (ni siquiera el nombre).
-        pantalla.EditarHorasTexto = "40";
         pantalla.EditarNombre = "Juan Carlos";
         pantalla.EditarUsuario = "MARIA";
         await pantalla.GuardarCambiosCommand.ExecuteAsync(null);
@@ -250,7 +246,6 @@ public class Etapa5dTests
         Assert.Equal("Juan", e.Servicios.Comercio.BuscarEmpleado(juan.Dni)!.Nombre);
 
         pantalla.EditarUsuario = "juanca";
-        pantalla.EditarSueldoTexto = "450.000";
         pantalla.EditarContrasena = "nueva456";
         await pantalla.GuardarCambiosCommand.ExecuteAsync(null);
 
@@ -258,7 +253,7 @@ public class Etapa5dTests
         Assert.Contains("«juanca»", pantalla.MensajeOk);
         var fila = pantalla.Filas.Single(f => f.Dni == juan.Dni);
         Assert.Equal("Juan Carlos Pérez", fila.Nombre);
-        Assert.Contains(Formato.Moneda(450000m), fila.HorasYSueldo);
+        Assert.Contains("Usuario: juanca", fila.Detalle);
 
         var reabierto = new Contenedor(e.Rutas).Comercio;
         Assert.Equal(juan.Dni, reabierto.IniciarSesion("juanca", "nueva456").Dni);
@@ -270,14 +265,13 @@ public class Etapa5dTests
     {
         using var e = new EntornoPantallas();
         var juan = e.CrearEmpleado();
-        var cambios = new CambiosEmpleado("Otro", "Nombre", "otro", 10, 1000, ContrasenaNueva: "123");
+        var cambios = new CambiosEmpleado("Otro", "Nombre", "otro", ContrasenaNueva: "123");
 
         Assert.Throws<ReglaNegocioException>(() => e.Servicios.Comercio.ModificarEmpleado(e.Admin, juan.Dni, cambios));
 
         var actual = e.Servicios.Comercio.BuscarEmpleado(juan.Dni)!;
         Assert.Equal("Juan", actual.Nombre);
         Assert.Equal("juan", actual.Usuario);
-        Assert.Equal(0m, actual.HorasTrabajadas);
     }
 
     // ================= Corregir cajas cerradas =================
@@ -309,7 +303,13 @@ public class Etapa5dTests
 
         Assert.False(cajas.Corrigiendo);
         Assert.Contains("no hay diferencia", cajas.MensajeOk);
-        Assert.Contains("Sin diferencia", Assert.Single(cajas.Cerradas).Montos);
+        var detalle = $"Efectivo contado: antes {Formato.Moneda(900m)} → ahora {Formato.Moneda(1000m)}";
+        Assert.Contains(detalle, cajas.MensajeOk);           // qué monto se corrigió y cómo quedó
+        var corregida = Assert.Single(cajas.Cerradas);
+        Assert.Contains("Sin diferencia", corregida.Montos);
+        Assert.Contains(detalle, corregida.Correccion);
+        Assert.DoesNotContain("Monto inicial", corregida.Correccion); // el inicial no cambió
+        Assert.Contains("Motivo: Se contó mal", corregida.Correccion);
         Assert.Contains(e.Servicios.Comercio.ConsultarBitacora(e.Admin),
             b => b.Accion == "Caja modificada" && b.Detalle.Contains("billete de 100"));
         Assert.Equal(0m, new Contenedor(e.Rutas).Comercio.BuscarCaja(cerrada.Numero)!.Diferencia);

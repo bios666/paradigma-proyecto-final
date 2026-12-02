@@ -15,8 +15,8 @@ public partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private ViewModelBase? _contenido;
 
-    // ---- Botón «⚠️ Advertencias»: productos vencidos o por vencer, ventas de productos vencidos
-    //      e intentos fallidos para entrar a la administración ----
+    // ---- Botón «⚠️ Advertencias»: productos vencidos o por vencer, productos que llegaron a su stock mínimo,
+    //      ventas de productos vencidos e intentos fallidos para entrar a la administración ----
 
     /// <summary>El botón de advertencias solo lo ve el administrador.</summary>
     public bool EsAdministrador { get; }
@@ -24,7 +24,7 @@ public partial class ShellViewModel : ViewModelBase
     public ObservableCollection<Advertencia> Advertencias { get; } = new();
 
     [ObservableProperty] private bool _hayAdvertencias;
-    /// <summary>Hay algo grave (producto vencido, venta de un vencido o ingreso bloqueado).</summary>
+    /// <summary>Hay algo grave (producto vencido o sin stock, venta de un vencido o ingreso bloqueado).</summary>
     [ObservableProperty] private bool _hayGraves;
 
     /// <summary>Advertencias que todavía no se marcaron como vistas: es el número sobre el ícono ⚠️.</summary>
@@ -32,6 +32,7 @@ public partial class ShellViewModel : ViewModelBase
     [ObservableProperty] private bool _hayNuevas;
     [ObservableProperty] private string _textoNuevas = string.Empty;
     [ObservableProperty] private string _resumenVencimientos = string.Empty;
+    [ObservableProperty] private string _resumenStock = string.Empty;
     [ObservableProperty] private string _textoIntentosPermitidos = string.Empty;
     [ObservableProperty] private string _resumenAdvertencias = string.Empty;
 
@@ -124,10 +125,22 @@ public partial class ShellViewModel : ViewModelBase
                 vencido ? $"Venció el {vence}" : dias == 0 ? $"Vence hoy ({vence})" : $"Vence el {vence} (en {dias} {(dias == 1 ? "día" : "días")})",
                 vencido ? "Producto vencido" : "Producto por vencer",
                 $"{producto.Descripcion} (código {producto.Codigo}) · quedan {Formato.Stock(producto.Cantidad, producto.UnidadMedida)}",
-                TipoAdvertencia.ProductoVencido, vencido, !admin.VioVencimiento(producto.ClaveAvisoVencimiento(hoy)))));
+                TipoAdvertencia.ProductoVencido, vencido, !admin.VioAviso(producto.ClaveAvisoVencimiento(hoy)))));
         }
 
-        // 2) Lo que quedó registrado: ventas de productos vencidos (con quién vendió) e intentos de ingreso.
+        // 2) Productos que llegaron a su stock mínimo (o se quedaron sin stock). No tienen fecha: van con la de hoy.
+        foreach (var producto in comercio.ProductosConPocoStock)
+        {
+            var agotado = producto.Cantidad <= 0;
+            lista.Add((hoy, new Advertencia(
+                $"Stock mínimo: {Formato.Stock(producto.UmbralPocoStock, producto.UnidadMedida)}",
+                agotado ? "Producto sin stock" : "Producto con poco stock",
+                $"{producto.Descripcion} (código {producto.Codigo}) · " +
+                (agotado ? "no queda nada" : $"quedan {Formato.Stock(producto.Cantidad, producto.UnidadMedida)}"),
+                TipoAdvertencia.PocoStock, agotado, !admin.VioAviso(producto.ClaveAvisoStock))));
+        }
+
+        // 3) Lo que quedó registrado: ventas de productos vencidos (con quién vendió) e intentos de ingreso.
         foreach (var entrada in comercio.Advertencias(Contexto.Sesion.Usuario))
         {
             var (titulo, tipo, grave) = entrada.Accion switch
@@ -146,6 +159,8 @@ public partial class ShellViewModel : ViewModelBase
         int Contar(TipoAdvertencia tipo) => Advertencias.Count(a => a.Tipo == tipo);
         var vencidos = Advertencias.Count(a => a.Tipo == TipoAdvertencia.ProductoVencido && a.EsGrave);
         var porVencer = Contar(TipoAdvertencia.ProductoVencido) - vencidos;
+        var sinStock = Advertencias.Count(a => a.Tipo == TipoAdvertencia.PocoStock && a.EsGrave);
+        var pocoStock = Contar(TipoAdvertencia.PocoStock) - sinStock;
         var ventasVencidas = Contar(TipoAdvertencia.VentaVencido);
         var fallidos = Contar(TipoAdvertencia.IntentoFallido);
         var bloqueos = Contar(TipoAdvertencia.Bloqueo);
@@ -162,6 +177,7 @@ public partial class ShellViewModel : ViewModelBase
         };
         ResumenVencimientos =
             $"Productos vencidos: {vencidos}. Por vencer: {porVencer}. Ventas de productos vencidos: {ventasVencidas}.";
+        ResumenStock = $"Productos con poco stock: {pocoStock}. Sin stock: {sinStock}.";
         TextoIntentosPermitidos =
             $"Intentos permitidos: {comercio.IntentosPermitidos} seguidos. Al superarlos, el ingreso a la administración se bloquea 1 minuto.";
         ResumenAdvertencias = $"Intentos fallidos registrados: {fallidos}. Veces que se superó el límite: {bloqueos}.";
@@ -201,7 +217,7 @@ public partial class ShellViewModel : ViewModelBase
     }
 }
 
-public enum TipoAdvertencia { ProductoVencido, VentaVencido, IntentoFallido, Bloqueo }
+public enum TipoAdvertencia { ProductoVencido, PocoStock, VentaVencido, IntentoFallido, Bloqueo }
 
 /// <summary>Un renglón del panel de advertencias. Las graves se muestran en rojo; las nuevas llevan la marca «NUEVA».</summary>
 public sealed record Advertencia(string Fecha, string Titulo, string Detalle, TipoAdvertencia Tipo, bool EsGrave, bool EsNueva);

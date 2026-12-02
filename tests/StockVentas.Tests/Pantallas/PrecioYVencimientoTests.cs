@@ -121,7 +121,7 @@ public class PrecioYVencimientoTests
         e.Servicios.Ejecutar(c => c.AnadirProducto(e.Admin, new DatosProducto("Leche entera 1 L", "Lácteos", "La Serenísima",
             1000m, 30m, "7790001", CantidadInicial: 10, FechaVencimiento: DateTime.Today.AddDays(-2))));
         e.Servicios.Ejecutar(c => c.AnadirProducto(e.Admin, new DatosProducto("Queso cremoso", "Lácteos", "La Serenísima",
-            2000m, 30m, CantidadInicial: 5, FechaVencimiento: DateTime.Today.AddDays(3), DiasAvisoVencimiento: 5)));
+            2000m, 30m, CantidadInicial: 5, FechaVencimiento: DateTime.Today.AddDays(3), DiasAvisoVencimiento: 5, UmbralPocoStock: 1)));
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
         var venta = new NuevaVentaViewModel(e.Contexto) { Busqueda = "7790001", MontoRecibidoTexto = "5000" };

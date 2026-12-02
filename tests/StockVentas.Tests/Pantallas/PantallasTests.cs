@@ -197,10 +197,11 @@ public class PantallasTests
     }
 
     [Fact]
-    public async Task Venta_a_cuenta_corriente_creando_el_cliente_desde_la_pantalla()
+    public async Task Venta_a_cuenta_corriente_sin_comprobante_de_pago()
     {
         using var e = new EntornoPantallas();
         e.CrearProducto(stock: 10, codigoBarras: "111");
+        e.Servicios.Ejecutar(c => c.AnadirCliente(e.Admin, "María", "López", 25111222)); // lo da de alta el administrador
         var juan = e.CrearEmpleado();
         await e.AbrirCajaDe(juan);
         var venta = new NuevaVentaViewModel(e.Contexto);
@@ -213,17 +214,20 @@ public class PantallasTests
         await venta.ConfirmarCommand.ExecuteAsync(null);
         Assert.Contains("elegir un cliente", venta.MensajeError);
 
-        venta.NuevoNombre = "María";
-        venta.NuevoApellido = "López";
-        venta.NuevoDni = "25111222";
-        await venta.CrearClienteCommand.ExecuteAsync(null);
-        Assert.NotNull(venta.ClienteElegido);
+        venta.BusquedaCliente = "López";
+        venta.ClienteElegido = Assert.Single(venta.Clientes);
         Assert.Contains("López", venta.TextoCliente);
 
         await venta.ConfirmarCommand.ExecuteAsync(null);
 
         Assert.Equal(1500m, e.Servicios.Comercio.BuscarCliente(25111222)!.Deuda);
-        Assert.Single(e.Dialogos.Tickets);
+        Assert.Empty(e.Dialogos.Tickets); // en cuenta corriente no se genera comprobante de pago
+        Assert.Contains("cuenta corriente de María López", venta.MensajeOk);
+        Assert.Contains("No se genera comprobante", venta.MensajeOk);
+
+        // En «Mis ventas» tampoco aparece «Ver ticket» para esa venta.
+        var misVentas = new VentasViewModel(e.Contexto);
+        Assert.False(Assert.Single(misVentas.Filas).TieneTicket);
     }
 
     [Fact]

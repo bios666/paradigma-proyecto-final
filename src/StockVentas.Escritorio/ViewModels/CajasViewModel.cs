@@ -89,8 +89,9 @@ public partial class CajasViewModel : ViewModelBase
 
         var diferencia = caja.Diferencia ?? 0;
         var descripcion = _descripcionCorrigiendo;
-        MensajeOk = $"Se corrigió {descripcion}. " + (diferencia == 0 ? "Ahora no hay diferencia."
-            : diferencia > 0 ? $"Ahora sobran {Formato.Moneda(diferencia)}." : $"Ahora faltan {Formato.Moneda(-diferencia)}.");
+        MensajeOk = $"Se corrigió {descripcion}. {FilaCajaCerrada.DetalleCorreccion(caja)} " +
+                    (diferencia == 0 ? "Ahora no hay diferencia."
+                     : diferencia > 0 ? $"Ahora sobran {Formato.Moneda(diferencia)}." : $"Ahora faltan {Formato.Moneda(-diferencia)}.");
         CancelarCorreccion();
         Actualizar();
         await Task.CompletedTask;

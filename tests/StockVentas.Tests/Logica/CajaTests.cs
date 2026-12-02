@@ -20,7 +20,7 @@ public class CajaTests
     }
 
     [Fact]
-    public void El_administrador_no_tiene_caja_ni_vende_ni_cobra()
+    public void El_administrador_no_tiene_caja_ni_vende()
     {
         var e = new Entorno();
         Assert.False(e.Admin.PuedeVender);                    // POLIMORFISMO: el administrador responde que no
@@ -30,8 +30,11 @@ public class CajaTests
         Assert.Contains("El administrador no vende ni tiene caja", ex.Message);
         Assert.Throws<ReglaNegocioException>(() => e.Comercio.CerrarCaja(e.Admin, 0m));
         Assert.Throws<ReglaNegocioException>(() => e.Comercio.NuevaVenta(e.Admin));
+        // Si un cliente le entrega dinero, se resta de la deuda pero no entra en ninguna caja.
         var cliente = e.Comercio.AnadirCliente(e.Admin, "Ana", "López", 25111222);
-        Assert.Throws<ReglaNegocioException>(() => e.Comercio.RegistrarPago(e.Admin, cliente.Dni, 100m));
+        e.Comercio.RegistrarCompraManual(e.Admin, cliente.Dni, 100m, "Fiado");
+        e.Comercio.RegistrarPago(e.Admin, cliente.Dni, 100m);
+        Assert.Equal(0m, cliente.Deuda);
         Assert.Empty(e.Comercio.Cajas);
     }
 

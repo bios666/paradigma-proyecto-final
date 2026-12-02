@@ -14,7 +14,7 @@
       <Border Classes="tarjeta" IsVisible="{Binding Editando}">
         <StackPanel Spacing="14">
           <TextBlock Text="{Binding TituloEdicion}" Classes="subtitulo" TextWrapping="Wrap" />
-          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="12">
             <StackPanel Grid.Row="0" Grid.Column="0">
               <TextBlock Text="Nombre" Classes="etiqueta" />
               <TextBox Text="{Binding EditarNombre}" />
@@ -30,14 +30,6 @@
             <StackPanel Grid.Row="1" Grid.Column="2">
               <TextBlock Text="Contraseña nueva (dejala vacía para no cambiarla)" Classes="etiqueta" TextWrapping="Wrap" />
               <TextBox Classes="contrasena" Text="{Binding EditarContrasena}" PasswordChar="●" />
-            </StackPanel>
-            <StackPanel Grid.Row="2" Grid.Column="0">
-              <TextBlock Text="Horas trabajadas" Classes="etiqueta" />
-              <TextBox Text="{Binding EditarHorasTexto}" />
-            </StackPanel>
-            <StackPanel Grid.Row="2" Grid.Column="2">
-              <TextBlock Text="Último sueldo pagado" Classes="etiqueta" />
-              <TextBox Text="{Binding EditarSueldoTexto}" />
             </StackPanel>
           </Grid>
           <TextBlock Classes="secundario" TextWrapping="Wrap" Text="El DNI no se puede cambiar." />
@@ -92,7 +84,6 @@
                   <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                     <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Detalle}" Classes="secundario" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding HorasYSueldo}" Classes="secundario" TextWrapping="Wrap" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button Content="Editar" Classes="neutro" Command="{Binding EditarCommand}" />

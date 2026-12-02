@@ -42,12 +42,32 @@ public class CuentaCorrienteTests
     }
 
     [Fact]
-    public void El_administrador_no_cobra_pagos_porque_no_tiene_caja()
+    public void El_administrador_registra_una_entrega_de_dinero_que_no_entra_en_ninguna_caja()
     {
         var e = new Entorno();
         var cliente = e.NuevoCliente();
         e.Comercio.RegistrarCompraManual(e.Admin, cliente.Dni, 100m, "Fiado");
-        Assert.Throws<ReglaNegocioException>(() => e.Comercio.RegistrarPago(e.Admin, cliente.Dni, 50m));
+
+        var entrega = e.Comercio.RegistrarPago(e.Admin, cliente.Dni, 40m);
+
+        Assert.Equal(60m, cliente.Deuda);
+        Assert.Equal(TipoMovimiento.Pago, entrega.Tipo);
+        Assert.Null(entrega.NumeroCaja);
+        Assert.Empty(e.Comercio.Cajas);
+        Assert.Throws<ReglaNegocioException>(() => e.Comercio.RegistrarPago(e.Admin, cliente.Dni, 100m)); // más que la deuda
+    }
+
+    [Fact]
+    public void Solo_el_administrador_da_de_alta_clientes()
+    {
+        var e = new Entorno();
+        var empleado = e.NuevoEmpleado();
+        var ex = Assert.Throws<ReglaNegocioException>(() => e.Comercio.AnadirCliente(empleado, "Ana", "López", 25111222));
+        Assert.Contains("administrador", ex.Message);
+        Assert.Empty(e.Comercio.BuscarClientes(null));
+
+        e.Comercio.AnadirCliente(e.Admin, "Ana", "López", 25111222);
+        Assert.Single(e.Comercio.BuscarClientes(null));
     }
 
     [Fact]
