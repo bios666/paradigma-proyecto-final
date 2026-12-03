@@ -146,7 +146,7 @@ datos reales, no hay migración.
 
 | Pantalla | Quién | Qué hace |
 |---|---|---|
-| **Clientes** (`ClientesViewModel`) | Empleado y administrador | Lista con búsqueda (nombre, apellido o DNI), total adeudado y la cuenta de cada uno con sus movimientos. El empleado solo cambia la deuda: con su caja abierta cobra entregas de dinero, que entran como efectivo en su caja. Solo el **administrador** da de alta clientes; también registra entregas de dinero (no tiene caja: solo baja la deuda y queda en el registro de operaciones), carga compras a mano, las anula (con motivo) y da de baja a clientes sin deuda. |
+| **Clientes** (`ClientesViewModel`) | Empleado y administrador | Lista con búsqueda (nombre, apellido o DNI), total adeudado y la cuenta de cada uno con sus movimientos. El empleado solo cambia la deuda: con su caja abierta cobra entregas de dinero, que entran como efectivo en su caja. Solo el **administrador** da de alta clientes; también registra entregas de dinero (no tiene caja: solo baja la deuda y queda en el registro de operaciones) y da de baja a clientes sin deuda. |
 | **Mis ventas** (`VentasViewModel`) | Empleado | Sus ventas, de la más nueva a la más vieja, con «Ver ticket» (menos las de cuenta corriente, que no tienen comprobante). Las de su caja abierta se pueden cancelar eligiendo el motivo: **Devolución** (el stock vuelve), **Fallido** (no vuelve y va a la lista de fallidos) o **Vencido** (no vuelve y su costo se resta de las ganancias). Si era a cuenta corriente, se resta de la deuda del cliente. |
 
 ## Pantallas de la Etapa 5d (administrador)

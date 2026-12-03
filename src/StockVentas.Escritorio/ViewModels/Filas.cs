@@ -328,19 +328,15 @@ public partial class FilaClienteCuenta : ObservableObject
 /// <summary>Un renglón de la cuenta corriente de un cliente.</summary>
 public partial class FilaMovimiento : ObservableObject
 {
-    private readonly Func<FilaMovimiento, Task>? _anular;
-
     public int Id { get; }
     public string Fecha { get; }
     public string Descripcion { get; }
     public string MontoTexto { get; }
     public bool SumaDeuda { get; }
     public bool Anulado { get; }
-    public bool SePuedeAnular { get; }
 
-    public FilaMovimiento(MovimientoCuenta movimiento, bool puedeAnular, Func<FilaMovimiento, Task>? anular)
+    public FilaMovimiento(MovimientoCuenta movimiento)
     {
-        _anular = anular;
         Id = movimiento.Id;
         Fecha = Formato.Fecha(movimiento.Fecha);
         SumaDeuda = movimiento.SumaDeuda;
@@ -349,11 +345,7 @@ public partial class FilaMovimiento : ObservableObject
         Descripcion = movimiento.Anulado
             ? $"{movimiento.Descripcion} (anulada: {movimiento.MotivoAnulacion})"
             : movimiento.Descripcion;
-        SePuedeAnular = puedeAnular && movimiento.Tipo == TipoMovimiento.CompraManual && !movimiento.Anulado;
     }
-
-    [RelayCommand]
-    private Task Anular() => _anular == null ? Task.CompletedTask : _anular(this);
 }
 
 /// <summary>Una venta en «Mis ventas».</summary>

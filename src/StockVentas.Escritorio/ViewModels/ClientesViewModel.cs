@@ -5,8 +5,7 @@ namespace StockVentas.Escritorio.ViewModels;
 /// <summary>
 /// Clientes y cuenta corriente. Solo el administrador da de alta clientes (abre la cuenta corriente). El empleado
 /// solo cambia la deuda: cobra entregas de dinero, que entran como efectivo en su caja (tiene que tenerla abierta).
-/// El administrador también registra entregas (no tiene caja: solo baja la deuda), carga compras a mano, las anula
-/// y da de baja a clientes sin deuda.
+/// El administrador también registra entregas (no tiene caja: solo baja la deuda) y da de baja a clientes sin deuda.
 /// Cada botón le envía un mensaje al <see cref="Comercio"/>; la pantalla no calcula deudas.
 /// </summary>
 public partial class ClientesViewModel : ViewModelBase
@@ -41,9 +40,6 @@ public partial class ClientesViewModel : ViewModelBase
     [ObservableProperty] private string _deudaTexto = string.Empty;
     [ObservableProperty] private bool _hayMovimientos;
     [ObservableProperty] private string _montoPagoTexto = string.Empty;
-    [ObservableProperty] private string _montoCompraTexto = string.Empty;
-    [ObservableProperty] private string _descripcionCompra = string.Empty;
-    [ObservableProperty] private string _motivoAnulacion = string.Empty;
 
     public ClientesViewModel(ContextoApp contexto) : base(contexto)
     {
@@ -98,7 +94,7 @@ public partial class ClientesViewModel : ViewModelBase
         TituloCuenta = $"Cuenta de {cliente.NombreCompleto} (DNI {cliente.Dni})";
         DeudaTexto = cliente.Deuda > 0 ? $"Debe {Formato.Moneda(cliente.Deuda)}" : "No debe nada";
         foreach (var movimiento in cliente.Movimientos.Take(100))
-            Movimientos.Add(new FilaMovimiento(movimiento, EsAdministrador, Anular));
+            Movimientos.Add(new FilaMovimiento(movimiento));
         HayMovimientos = Movimientos.Count > 0;
     }
 
@@ -146,50 +142,6 @@ public partial class ClientesViewModel : ViewModelBase
             : $"Se cobró {Formato.Moneda(monto)}. Entró como efectivo en tu caja. {queda}";
         Actualizar();
         await Task.CompletedTask;
-    });
-
-    [RelayCommand]
-    private async Task CargarCompraAsync() => await EjecutarAsync(async () =>
-    {
-        MensajeError = MensajeOk = null;
-        if (_dniElegido is not { } dni) return;
-        if (!Entradas.TryMonto(MontoCompraTexto, out var monto))
-        {
-            MensajeError = "Escribí el monto de la compra, con números (por ejemplo 8000).";
-            return;
-        }
-
-        var admin = Contexto.Sesion.Usuario;
-        var descripcion = DescripcionCompra;
-        Contexto.Servicios.Ejecutar(c => c.RegistrarCompraManual(admin, dni, monto, descripcion));
-
-        MontoCompraTexto = DescripcionCompra = string.Empty;
-        MensajeOk = $"Se cargó la compra de {Formato.Moneda(monto)} a la cuenta del cliente.";
-        Actualizar();
-        await Task.CompletedTask;
-    });
-
-    private async Task Anular(FilaMovimiento fila) => await EjecutarAsync(async () =>
-    {
-        MensajeError = MensajeOk = null;
-        if (string.IsNullOrWhiteSpace(MotivoAnulacion))
-        {
-            MensajeError = "Para anular una compra escribí el motivo en el campo «Motivo de la anulación».";
-            return;
-        }
-
-        var confirmado = await Contexto.Dialogos.Confirmar("Anular la compra",
-            $"¿Querés anular «{fila.Descripcion}» por {fila.MontoTexto.TrimStart('+', ' ')}? Se resta de la deuda del cliente.",
-            "Sí, anular", "No", peligro: true);
-        if (!confirmado) return;
-
-        var admin = Contexto.Sesion.Usuario;
-        var motivo = MotivoAnulacion;
-        Contexto.Servicios.Ejecutar(c => c.AnularCompraManual(admin, fila.Id, motivo));
-
-        MotivoAnulacion = string.Empty;
-        MensajeOk = "La compra se anuló.";
-        Actualizar();
     });
 
     [RelayCommand]

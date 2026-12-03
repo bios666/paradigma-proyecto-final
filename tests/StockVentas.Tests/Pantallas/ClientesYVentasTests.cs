@@ -133,38 +133,6 @@ public class ClientesYVentasTests
     }
 
     [Fact]
-    public async Task El_administrador_carga_y_anula_compras()
-    {
-        using var e = new EntornoPantallas();
-        var juan = e.CrearEmpleado();
-        var cliente = CrearCliente(e);
-        e.EntrarComo(e.Admin);
-
-        var pantalla = new ClientesViewModel(e.Contexto);
-        Assert.True(pantalla.EsAdministrador);
-
-        await pantalla.Filas.Single().VerCommand.ExecuteAsync(null);
-        pantalla.DescripcionCompra = "Mercadería del mes";
-        pantalla.MontoCompraTexto = "8000";
-        await pantalla.CargarCompraCommand.ExecuteAsync(null);
-        Assert.Equal("Debe " + Formato.Moneda(8000m), pantalla.DeudaTexto);
-        var movimiento = Assert.Single(pantalla.Movimientos);
-        Assert.True(movimiento.SePuedeAnular);
-
-        // Sin motivo no se anula.
-        await movimiento.AnularCommand.ExecuteAsync(null);
-        Assert.Contains("motivo", pantalla.MensajeError);
-        Assert.Equal(8000m, e.Servicios.Comercio.BuscarCliente(cliente.Dni)!.Deuda);
-
-        pantalla.MotivoAnulacion = "Se cargó por error";
-        await pantalla.Movimientos.Single().AnularCommand.ExecuteAsync(null);
-        Assert.Equal("No debe nada", pantalla.DeudaTexto);
-        Assert.Contains("anulada", pantalla.Movimientos.Single().Descripcion);
-        Assert.False(pantalla.Movimientos.Single().SePuedeAnular);
-        Assert.Contains(e.Servicios.Comercio.ConsultarBitacora(e.Admin), b => b.Accion.Contains("anulada"));
-    }
-
-    [Fact]
     public async Task El_administrador_registra_una_entrega_de_dinero_sin_caja()
     {
         using var e = new EntornoPantallas();
@@ -192,12 +160,11 @@ public class ClientesYVentasTests
         using var e = new EntornoPantallas();
         var juan = e.CrearEmpleado();
         var cliente = CrearCliente(e);
+        e.Servicios.Ejecutar(c => c.RegistrarCompraManual(e.Admin, cliente.Dni, 500m, "Fiado"));
         e.EntrarComo(e.Admin);
         var pantalla = new ClientesViewModel(e.Contexto);
         await pantalla.Filas.Single().VerCommand.ExecuteAsync(null);
 
-        pantalla.DescripcionCompra = "Fiado"; pantalla.MontoCompraTexto = "500";
-        await pantalla.CargarCompraCommand.ExecuteAsync(null);
         await pantalla.DarDeBajaCommand.ExecuteAsync(null);
         Assert.Contains("deuda", Assert.Single(e.Dialogos.Errores));
         Assert.Single(pantalla.Filas);

@@ -28,33 +28,21 @@
             </StackPanel>
           </StackPanel>
 
-          <!-- Administrador: cargar una compra y dar de baja -->
-          <StackPanel Spacing="6" IsVisible="{Binding EsAdministrador}">
-            <TextBlock Text="Cargar una compra a cuenta corriente" Classes="etiqueta" Margin="0,8,0,0" />
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <TextBox Text="{Binding DescripcionCompra}" Width="300" PlaceholderText="Qué compró" />
-              <TextBox Text="{Binding MontoCompraTexto}" Width="160" PlaceholderText="Monto" />
-              <Button Content="Cargar compra" Classes="navegar" Command="{Binding CargarCompraCommand}" />
-            </StackPanel>
-            <TextBlock Text="Motivo de la anulación (para anular una compra de la lista)" Classes="etiqueta" Margin="0,8,0,0" />
-            <TextBox Text="{Binding MotivoAnulacion}" Width="460" HorizontalAlignment="Left" />
-            <Button Content="Dar de baja al cliente" Classes="peligro" HorizontalAlignment="Left" Margin="0,8,0,0"
-                    Command="{Binding DarDeBajaCommand}" />
-          </StackPanel>
+          <!-- Administrador: dar de baja -->
+          <Button Content="Dar de baja al cliente" Classes="peligro" HorizontalAlignment="Left" Margin="0,8,0,0"
+                  IsVisible="{Binding EsAdministrador}" Command="{Binding DarDeBajaCommand}" />
 
           <TextBlock Text="Movimientos" Classes="etiqueta" />
           <TextBlock Text="Todavía no hay movimientos." Classes="secundario" IsVisible="{Binding !HayMovimientos}" />
           <ItemsControl ItemsSource="{Binding Movimientos}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FilaMovimiento">
-                <Grid ColumnDefinitions="150,*,140,120" Margin="0,5">
+                <Grid ColumnDefinitions="150,*,140" Margin="0,5">
                   <TextBlock Grid.Column="0" Text="{Binding Fecha}" Classes="secundario" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="{Binding Descripcion}" TextWrapping="Wrap" VerticalAlignment="Center"
                              Margin="0,0,12,0" Classes.secundario="{Binding Anulado}" />
                   <TextBlock Grid.Column="2" Text="{Binding MontoTexto}" FontWeight="SemiBold" HorizontalAlignment="Right"
                              VerticalAlignment="Center" Classes.error="{Binding SumaDeuda}" />
-                  <Button Grid.Column="3" Content="Anular" Classes="peligro" Margin="12,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                          IsVisible="{Binding SePuedeAnular}" Command="{Binding AnularCommand}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
