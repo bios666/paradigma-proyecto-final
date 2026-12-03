@@ -6,7 +6,7 @@ Hay dos formas. Usá la que te quede más cómoda.
 A) Paquete .deb (Debian, Ubuntu, Linux Mint y derivadas) - recomendado
 ----------------------------------------------------------------------
 1. Abrí una terminal en la carpeta donde está el archivo y escribí:
-       sudo apt install ./stockventas_1.1.0_amd64.deb
+       sudo apt install ./stockventas_1.1.1_amd64.deb
    (también se puede abrir el .deb con doble clic si tu sistema tiene un
    instalador de paquetes, como «Instalador de paquetes GDebi»).
 2. Aparece «Stock y Ventas» en el menú de aplicaciones, con su ícono.
