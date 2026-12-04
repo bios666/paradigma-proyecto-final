@@ -1,16 +1,16 @@
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// Caja entendida como turno: se abre con un monto inicial y se cierra con el efectivo contado.
-/// COMPOSICIÓN (como en el diagrama): las ventas y los cobros de deuda son parte de la caja;
-/// la caja los guarda y solo deja leerlos. Por eso puede calcular su propio saldo.
+/// COMPOSICIÓN: las ventas, los cobros de deuda (CobroCuenta) y las salidas de dinero (SalidaCaja) son parte
+/// de la caja; la caja los guarda y solo deja leerlos.
+/// ASOCIACIÓN: la caja conoce a su empleado por el DNI.
+/// POLIMORFISMO: implementa IMostrable y responde MostrarInfo() a su manera.
 /// </summary>
 public class Caja : IMostrable
 {
     [JsonInclude] public int Numero { get; private set; }
     [JsonInclude] public int DniEmpleado { get; private set; }
 
-    /// <summary>Quién la abrió: el propio empleado (en datos de versiones anteriores, a veces el administrador).</summary>
     [JsonInclude] public int DniAbrio { get; private set; }
 
     [JsonInclude] public DateTime FechaApertura { get; private set; }
@@ -22,14 +22,9 @@ public class Caja : IMostrable
     [JsonInclude] public decimal? SaldoEsperado { get; private set; }
     [JsonInclude] public decimal? Diferencia { get; private set; }
 
-    /// <summary>Motivo de la última corrección del administrador (cada corrección reemplaza el anterior).</summary>
     [JsonInclude] public string? MotivoCorreccion { get; private set; }
     [JsonInclude] public DateTime? FechaCorreccion { get; private set; }
 
-    /// <summary>
-    /// Montos que había antes de la última corrección, para mostrar qué se corrigió («$ 14.000,00 → $ 14.298,00»).
-    /// Las cajas corregidas con versiones anteriores no los tienen.
-    /// </summary>
     [JsonInclude] public decimal? MontoInicialAntesCorreccion { get; private set; }
     [JsonInclude] public decimal? EfectivoContadoAntesCorreccion { get; private set; }
 
@@ -39,14 +34,12 @@ public class Caja : IMostrable
     [JsonInclude, JsonPropertyName("Cobros")]
     private List<CobroCuenta> _cobros = new();
 
-    /// <summary>Retiros de efectivo de la caja física, con su motivo (las cajas viejas no tienen ninguno).</summary>
     [JsonInclude, JsonPropertyName("Salidas")]
     private List<SalidaCaja> _salidas = new();
 
     [JsonConstructor]
     private Caja() { }
 
-    /// <summary>abrir(montoInicial) del diagrama: la caja nace abierta.</summary>
     internal Caja(int numero, int dniEmpleado, int dniAbrio, DateTime fechaApertura, decimal montoInicial)
     {
         Validador.MontoNoNegativo(montoInicial, "El monto inicial");
@@ -58,31 +51,25 @@ public class Caja : IMostrable
     }
 
     public bool EstaAbierta => FechaCierre == null;
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<Venta> Ventas => _ventas;
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<CobroCuenta> Cobros => _cobros;
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<SalidaCaja> Salidas => _salidas;
 
-    /// <summary>registrarVenta() del diagrama.</summary>
     internal void RegistrarVenta(Venta venta)
     {
         ExigirAbierta();
         _ventas.Add(venta);
     }
 
-    /// <summary>Un pago de cuenta corriente entra como efectivo en la caja.</summary>
     internal void RegistrarCobro(DateTime fecha, decimal monto, int dniCliente)
     {
         ExigirAbierta();
         _cobros.Add(new CobroCuenta(fecha, monto, dniCliente));
     }
 
-    /// <summary>
-    /// Salida de dinero: el empleado retira efectivo de la caja física (monto y motivo). Se descuenta del efectivo
-    /// que debería haber, así que no se puede retirar más de lo que hay.
-    /// </summary>
     internal SalidaCaja RegistrarSalida(DateTime fecha, decimal monto, string? motivo, int dniEmpleado)
     {
         ExigirAbierta();
@@ -98,10 +85,6 @@ public class Caja : IMostrable
         return salida;
     }
 
-    /// <summary>
-    /// calcularSaldo() del diagrama. Suma lo que ocurrió dentro del período (sin período: todo).
-    /// Una venta cancelada en el período resta su total.
-    /// </summary>
     public SaldoCaja CalcularSaldo(DateTime? desde = null, DateTime? hasta = null)
     {
         bool EnPeriodo(DateTime fecha) => (desde == null || fecha >= desde) && (hasta == null || fecha <= hasta);
@@ -147,7 +130,6 @@ public class Caja : IMostrable
         Diferencia = efectivoContado - esperado;
     }
 
-    /// <summary>modificarCaja() del diagrama (la corrección la autoriza el Comercio).</summary>
     internal void Modificar(decimal nuevoMontoInicial, decimal? nuevoEfectivoContado, string motivo, DateTime fecha)
     {
         Validador.MontoNoNegativo(nuevoMontoInicial, "El monto inicial");
@@ -177,7 +159,10 @@ public class Caja : IMostrable
     }
 }
 
-/// <summary>Pago de cuenta corriente cobrado en una caja (parte de la Caja).</summary>
+/// <summary>
+/// COMPOSICIÓN: es parte de la Caja.
+/// ASOCIACIÓN: conoce al cliente que pagó por su DNI.
+/// </summary>
 public class CobroCuenta
 {
     [JsonInclude] public DateTime Fecha { get; private set; }
@@ -195,7 +180,9 @@ public class CobroCuenta
     }
 }
 
-/// <summary>Retiro de efectivo de la caja física, con su motivo (parte de la Caja).</summary>
+/// <summary>
+/// COMPOSICIÓN: es parte de la Caja.
+/// </summary>
 public class SalidaCaja
 {
     [JsonInclude] public DateTime Fecha { get; private set; }

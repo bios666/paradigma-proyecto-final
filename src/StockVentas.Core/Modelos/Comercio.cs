@@ -1,39 +1,25 @@
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// El comercio completo, como la clase «Banco» del apunte: es el objeto que coordina a los demás.
-/// Recibe cada pedido de la pantalla, revisa los permisos y le envía MENSAJES a los objetos que
-/// corresponden (por ejemplo: caja.RegistrarVenta(venta), producto.DescontarStock(n), cliente.Pagar(...)).
-///
-/// RELACIONES:
-/// - AGREGACIÓN: empleados, clientes y productos. Son personas y cosas que existen por sí mismas;
-///   el comercio las conoce y las agrupa en listas.
-/// - COMPOSICIÓN: las cajas (con sus ventas adentro) y la bitácora. Las crea el propio comercio y no
-///   existen fuera de él.
-///
-/// Está dividida en varios archivos (partial) por tema: Comercio.Personas, Comercio.Productos,
-/// Comercio.CajasYVentas y Comercio.Consultas.
+/// AGREGACIÓN: empleados, clientes y productos. Son personas y cosas que existen por sí mismas;
+/// el comercio las conoce y las agrupa en listas.
+/// COMPOSICIÓN: las cajas (con sus ventas adentro) y la bitácora. Las crea el propio comercio y no
+/// existen fuera de él.
 /// </summary>
 public partial class Comercio
 {
-    // ---- Estado (todo privado; afuera solo se puede leer) ----
-
     [JsonInclude, JsonPropertyName("Empleados")] private List<Empleado> _empleados = new();
     [JsonInclude, JsonPropertyName("Clientes")] private List<Cliente> _clientes = new();
     [JsonInclude, JsonPropertyName("Productos")] private List<Producto> _productos = new();
     [JsonInclude, JsonPropertyName("Cajas")] private List<Caja> _cajas = new();
     [JsonInclude, JsonPropertyName("Bitacora")] private List<EntradaBitacora> _bitacora = new();
 
-    /// <summary>Recargo por pago con tarjeta de crédito, en porcentaje. 0 = sin recargo.</summary>
     [JsonInclude] public decimal PorcentajeRecargoTarjeta { get; private set; }
 
-    /// <summary>Recargo por pago con QR, en porcentaje. 0 = sin recargo.</summary>
     [JsonInclude] public decimal PorcentajeRecargoQR { get; private set; }
 
-    /// <summary>Medios de pago que pueden tener recargo (los demás nunca tienen).</summary>
     public static bool TieneRecargo(MedioPago medio) => medio is MedioPago.Tarjeta or MedioPago.QR;
 
-    /// <summary>Recargo vigente para ese medio de pago (débito, transferencia, efectivo y cuenta corriente: 0).</summary>
     public decimal PorcentajeRecargo(MedioPago medio) => medio switch
     {
         MedioPago.Tarjeta => PorcentajeRecargoTarjeta,
@@ -41,15 +27,12 @@ public partial class Comercio
         _ => 0m
     };
 
-    // Contadores correlativos
     [JsonInclude, JsonPropertyName("UltimoNumeroVenta")] private int _ultimoNumeroVenta;
     [JsonInclude, JsonPropertyName("UltimoNumeroCaja")] private int _ultimoNumeroCaja;
     [JsonInclude, JsonPropertyName("UltimoCodigoProducto")] private long _ultimoCodigoProducto;
     [JsonInclude, JsonPropertyName("UltimoIdMovimiento")] private int _ultimoIdMovimiento;
 
-    // ---- Colaboradores (ASOCIACIÓN: el comercio «usa un» reloj, un hasher y un servicio de copias) ----
-    // No se guardan en el archivo.
-
+    // ASOCIACIÓN: el comercio «usa un» reloj, un hasher de contraseñas y un servicio de copias de seguridad.
     private IReloj _reloj;
     private IHasherContrasenas _hasher;
     private IServicioRespaldo? _respaldo;
@@ -57,7 +40,6 @@ public partial class Comercio
     [JsonConstructor]
     private Comercio() : this(null) { }
 
-    /// <summary>Crea un comercio vacío (primer uso del sistema).</summary>
     public Comercio(IReloj? reloj = null, IHasherContrasenas? hasher = null, IServicioRespaldo? respaldo = null)
     {
         _reloj = reloj ?? new RelojSistema();
@@ -65,7 +47,6 @@ public partial class Comercio
         _respaldo = respaldo;
     }
 
-    /// <summary>Después de leer el comercio del archivo, se le indican los colaboradores que va a usar.</summary>
     public void Conectar(IReloj reloj, IHasherContrasenas hasher, IServicioRespaldo? respaldo)
     {
         _reloj = reloj;
@@ -75,8 +56,8 @@ public partial class Comercio
 
     public DateTime Ahora => _reloj.Ahora;
 
-    // ---- Permisos: usan POLIMORFISMO (cada tipo de empleado responde distinto) ----
-
+    // POLIMORFISMO: los permisos le preguntan EsAdministrador y PuedeVender a cualquier Empleado;
+    // el Administrador responde distinto porque los redefine.
     private static Empleado ExigirSesion(Empleado? usuario)
     {
         if (usuario is null)
@@ -94,7 +75,6 @@ public partial class Comercio
         return administrador;
     }
 
-    /// <summary>Vender, cobrar y manejar una caja es cosa de los empleados: el administrador responde que no.</summary>
     private static Empleado ExigirVendedor(Empleado? usuario)
     {
         var empleado = ExigirSesion(usuario);
@@ -103,8 +83,6 @@ public partial class Comercio
         return empleado;
     }
 
-    // ---- Ayudas internas ----
-
     private void Registrar(Empleado? usuario, string accion, string detalle) =>
         _bitacora.Add(new EntradaBitacora(_reloj.Ahora, usuario, accion, detalle));
 
@@ -112,13 +90,10 @@ public partial class Comercio
 
     private int SiguienteIdMovimiento() => ++_ultimoIdMovimiento;
 
-    /// <summary>Un mismo DNI no puede ser empleado y cliente a la vez, ni repetirse.</summary>
     private bool DniEnUso(int dni) => _empleados.Any(e => e.Dni == dni) || _clientes.Any(c => c.Dni == dni);
 
-    /// <summary>
-    /// Búsqueda común gracias a la INTERFAZ IBuscable: sirve para productos, clientes o empleados,
-    /// porque a todos se les puede enviar el mismo mensaje «Coincide(texto)».
-    /// </summary>
+    // POLIMORFISMO: sirve para productos, clientes o empleados, porque todos implementan IBuscable
+    // y responden el mismo mensaje Coincide(texto).
     private static IEnumerable<T> Filtrar<T>(IEnumerable<T> elementos, string? texto) where T : IBuscable =>
         string.IsNullOrWhiteSpace(texto) ? elementos : elementos.Where(e => e.Coincide(texto));
 }

@@ -1,10 +1,8 @@
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// HERENCIA: un Cliente «es una» Persona.
-/// ENCAPSULAMIENTO: la deuda no se puede cambiar desde afuera. Solo cambia con los métodos de la
-/// cuenta corriente, que además dejan anotado un <see cref="MovimientoCuenta"/>.
-/// COMPOSICIÓN: los movimientos son parte del cliente (los crea él y se exponen solo para leer).
+/// HERENCIA: un Cliente «es una» Persona; hereda nombre, apellido y DNI (con base(...)).
+/// COMPOSICIÓN: los movimientos de la cuenta corriente son parte del cliente; los crea él y no existen fuera de él.
 /// </summary>
 public class Cliente : Persona
 {
@@ -19,18 +17,16 @@ public class Cliente : Persona
 
     internal Cliente(string nombre, string apellido, int dni) : base(nombre, apellido, dni) { }
 
+    // POLIMORFISMO: redefine (override) Rol y MostrarInfo de Persona.
     public override string Rol => "Cliente";
 
     public override string MostrarInfo() => $"{base.MostrarInfo()} - Deuda: {Formato.Moneda(Deuda)}";
 
-    /// <summary>consultarCuenta() del diagrama: los movimientos, del más nuevo al más viejo.</summary>
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<MovimientoCuenta> Movimientos =>
         _movimientos.OrderByDescending(m => m.Fecha).ThenByDescending(m => m.Id).ToList();
 
     public MovimientoCuenta? BuscarMovimiento(int id) => _movimientos.FirstOrDefault(m => m.Id == id);
-
-    // ---- anadirDeuda / restarDeuda del diagrama (privados: siempre van con un movimiento) ----
 
     private void AnadirDeuda(decimal monto)
     {
@@ -47,8 +43,6 @@ public class Cliente : Persona
         Deuda -= monto;
     }
 
-    // ---- Cuenta corriente ----
-
     internal void CargarCompraDeVenta(int idMovimiento, Venta venta)
     {
         AnadirDeuda(venta.Total);
@@ -56,10 +50,6 @@ public class Cliente : Persona
             $"Venta N° {venta.NumeroVenta}", venta.DniEmpleado, venta.NumeroVenta, venta.NumeroCaja));
     }
 
-    /// <summary>
-    /// Al cancelar una venta a cuenta corriente se resta su total de la deuda. Si el cliente ya pagó una
-    /// parte, solo se resta lo que queda. Devuelve cuánto se restó.
-    /// </summary>
     internal decimal RevertirCompraDeVenta(int idMovimiento, DateTime fecha, Venta venta, int dniEmpleado)
     {
         var aplicado = Math.Min(Deuda, venta.Total);
@@ -71,10 +61,6 @@ public class Cliente : Persona
         return aplicado;
     }
 
-    /// <summary>
-    /// El cliente entrega dinero: se resta de la deuda. Si lo cobró un empleado se anota en qué caja entró; si lo
-    /// recibió el administrador (que no tiene caja), la caja queda vacía.
-    /// </summary>
     internal MovimientoCuenta Pagar(int idMovimiento, DateTime fecha, decimal monto, int? numeroCaja, int dniEmpleado,
         string descripcion = "Pago de cuenta corriente")
     {
@@ -94,7 +80,6 @@ public class Cliente : Persona
         return movimiento;
     }
 
-    /// <summary>Corrige una compra cargada a mano. Devuelve el monto anterior.</summary>
     internal decimal ModificarCompraManual(int idMovimiento, decimal nuevoMonto, string nuevaDescripcion)
     {
         var movimiento = CompraManualVigente(idMovimiento);

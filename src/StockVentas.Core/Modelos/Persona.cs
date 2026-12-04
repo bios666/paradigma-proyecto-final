@@ -1,23 +1,20 @@
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// CLASE ABSTRACTA (Paradigma OO): reúne lo que tienen en común Cliente, Empleado y Administrador
-/// para definirlo una sola vez. No se crean objetos «Persona» sueltos, solo de sus subclases.
-///
-/// ENCAPSULAMIENTO: los atributos se pueden leer desde afuera, pero solo la propia clase los cambia
-/// (setter privado). Hacer «persona.Dni = 5» desde otra clase no compila.
+/// HERENCIA: es la superclase de Cliente y de Empleado (y, a través de Empleado, de Administrador).
+/// Nombre, apellido y DNI se definen una sola vez acá y las subclases los heredan.
+/// POLIMORFISMO: implementa IBuscable e IMostrable, así el Comercio le envía Coincide() y MostrarInfo()
+/// igual que a un Producto, aunque no tengan relación de herencia.
 /// </summary>
 public abstract class Persona : IBuscable, IMostrable
 {
-    // ---- Estado (atributos) ----
     [JsonInclude] public string Nombre { get; private set; } = string.Empty;
     [JsonInclude] public string Apellido { get; private set; } = string.Empty;
     [JsonInclude] public int Dni { get; private set; }
 
-    /// <summary>Lo usa el lector de archivos JSON para reconstruir el objeto.</summary>
+    // HERENCIA: los constructores son protegidos; los usan las subclases con base(...).
     protected Persona() { }
 
-    /// <summary>Constructor: un objeto Persona nunca nace con datos inválidos.</summary>
     protected Persona(string nombre, string apellido, int dni)
     {
         Validador.Dni(dni);
@@ -25,32 +22,25 @@ public abstract class Persona : IBuscable, IMostrable
         Dni = dni;
     }
 
-    /// <summary>
-    /// Para un usuario del sistema que no es una persona registrada (el administrador):
-    /// solo tiene un nombre para mostrar y no tiene DNI (queda en 0).
-    /// </summary>
     protected Persona(string nombreParaMostrar)
     {
         Nombre = nombreParaMostrar;
     }
 
-    // ---- Comportamiento (métodos) ----
-
     public string NombreCompleto => $"{Nombre} {Apellido}".Trim();
 
-    /// <summary>POLIMORFISMO: cada subclase responde este mensaje a su manera.</summary>
+    // POLIMORFISMO: Rol es abstracto; cada subclase responde este mensaje a su manera.
     public abstract string Rol { get; }
 
-    /// <summary>POLIMORFISMO: Empleado, Administrador y Cliente muestran su información a su manera.</summary>
+    // POLIMORFISMO: MostrarInfo es virtual; Empleado, Administrador y Cliente la redefinen (override).
     public virtual string MostrarInfo() => $"{Rol}: {NombreCompleto} (DNI {Dni})";
 
-    /// <summary>Busca por DNI o por parte del nombre (sin acentos ni mayúsculas).</summary>
     public bool Coincide(string texto) =>
         Dni.ToString().Contains(texto.Trim()) ||
         Cadenas.Normalizar(NombreCompleto).Contains(Cadenas.Normalizar(texto));
 
-    // ---- IDENTIDAD: dos objetos Persona son «la misma persona» si tienen el mismo DNI ----
-
+    // POLIMORFISMO: redefine (override) Equals y GetHashCode de object y sobrecarga los operadores == y !=.
+    // Dos personas son la misma si tienen el mismo DNI.
     public override bool Equals(object? obj) => obj is Persona otra && otra.Dni == Dni;
     public override int GetHashCode() => Dni.GetHashCode();
     public static bool operator ==(Persona? a, Persona? b) => a is null ? b is null : a.Equals(b);

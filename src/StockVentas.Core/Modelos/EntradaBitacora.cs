@@ -1,6 +1,9 @@
 namespace StockVentas.Core.Modelos;
 
-/// <summary>Registro de una operación sensible. Una vez creado no se modifica (solo lectura).</summary>
+/// <summary>
+/// COMPOSICIÓN: es parte del Comercio; la crea él y no existe fuera de él.
+/// ASOCIACIÓN: anota al Empleado que hizo la operación (su DNI y su nombre).
+/// </summary>
 public class EntradaBitacora
 {
     [JsonInclude] public DateTime Fecha { get; private set; }

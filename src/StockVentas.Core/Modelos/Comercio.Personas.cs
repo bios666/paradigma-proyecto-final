@@ -1,27 +1,16 @@
 namespace StockVentas.Core.Modelos;
 
-/// <summary>Comercio: administrador, inicio de sesión, empleados, clientes y cuenta corriente.</summary>
 public partial class Comercio
 {
-    // Intentos fallidos de inicio de sesión. Se guardan solo en memoria (se reinician al cerrar el programa).
     private const string ClaveRecuperacion = "__recuperacion__";
     private const string ClaveAdministrador = "__administrador__";
 
-    /// <summary>Acciones con las que se anotan en la bitácora las advertencias del botón ⚠️.</summary>
     public const string AccionIntentoFallido = "Intento fallido de ingreso";
     public const string AccionIntentosExcedidos = "Límite de intentos excedido";
     public const string AccionVentaVencido = "Venta de producto vencido";
 
-    /// <summary>Cuántos intentos seguidos se permiten antes de bloquear el ingreso.</summary>
     public int IntentosPermitidos => ReglasSistema.IntentosMaximos;
 
-    /// <summary>
-    /// Advertencias para el botón ⚠️ del administrador: el registro de cada intento fallido para entrar a la
-    /// administración («Intento 3 de 5»), de cada vez que se superó el límite y de cada venta de un producto
-    /// vencido (con quién lo vendió). Del más nuevo al más viejo. Los productos vencidos o por vencer que
-    /// todavía están en stock se piden aparte con <see cref="AvisosDeVencimiento"/>, y los que llegaron a su
-    /// stock mínimo con <see cref="ProductosConPocoStock"/>.
-    /// </summary>
     public IReadOnlyList<EntradaBitacora> Advertencias(Empleado? usuario)
     {
         ExigirAdministrador(usuario);
@@ -29,7 +18,6 @@ public partial class Comercio
                         .Reverse().ToList();
     }
 
-    /// <summary>Cuántas advertencias son nuevas (no se marcaron como vistas): es el número del botón ⚠️.</summary>
     public int ContarAdvertenciasNuevas(Empleado? usuario)
     {
         var admin = ExigirAdministrador(usuario);
@@ -38,7 +26,6 @@ public partial class Comercio
                AvisosDeProductos(hoy).Count(clave => !admin.VioAviso(clave));
     }
 
-    /// <summary>«Marcar como visto»: todo lo que hay hasta ahora deja de contarse como nuevo.</summary>
     public void MarcarAdvertenciasVistas(Empleado? usuario)
     {
         var admin = ExigirAdministrador(usuario);
@@ -46,12 +33,10 @@ public partial class Comercio
         admin.MarcarAdvertenciasVistas(hoy, AvisosDeProductos(hoy));
     }
 
-    /// <summary>Los avisos de los productos que hay hoy: vencidos o por vencer, y con poco stock (o sin stock).</summary>
     private IEnumerable<string> AvisosDeProductos(DateTime hoy) =>
         AvisosDeVencimiento.Select(p => p.ClaveAvisoVencimiento(hoy))
             .Concat(ProductosConPocoStock.Select(p => p.ClaveAvisoStock));
 
-    /// <summary>Anota el intento fallido y, si fue el último permitido, también el bloqueo.</summary>
     private void AnotarIntentoFallido(string clave, string conQue)
     {
         var numero = RegistrarFallo(clave);
@@ -68,12 +53,10 @@ public partial class Comercio
 
     private readonly Dictionary<string, (int Fallidos, DateTime? BloqueadoHasta)> _intentos = new();
 
-    // ================= Consultas =================
-
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<Empleado> Empleados => _empleados;
 
-    /// <summary>Empleados que venden (no incluye al administrador).</summary>
+    // POLIMORFISMO: se le pregunta EsAdministrador a cada Empleado; el Administrador responde distinto.
     public IReadOnlyList<Empleado> EmpleadosActivos =>
         _empleados.Where(e => e.Activo && !e.EsAdministrador).OrderBy(e => e.Apellido).ThenBy(e => e.Nombre).ToList();
 
@@ -81,22 +64,14 @@ public partial class Comercio
 
     public Empleado? BuscarEmpleado(int dni) => _empleados.FirstOrDefault(e => e.Dni == dni);
 
-    /// <summary>Cliente activo con ese DNI, o null.</summary>
     public Cliente? BuscarCliente(int dni) => _clientes.FirstOrDefault(c => c.Activo && c.Dni == dni);
 
-    /// <summary>Busca por DNI o por parte del nombre o apellido.</summary>
     public IReadOnlyList<Cliente> BuscarClientes(string? texto) =>
         Filtrar(_clientes.Where(c => c.Activo), texto).OrderBy(c => c.Apellido).ThenBy(c => c.Nombre).ToList();
 
     public IReadOnlyList<Cliente> ClientesConDeuda =>
         _clientes.Where(c => c.Activo && c.Deuda > 0).OrderByDescending(c => c.Deuda).ToList();
 
-    // ================= Administrador =================
-
-    /// <summary>
-    /// Primer inicio: se define, una única vez, la contraseña del administrador. Devuelve la contraseña y
-    /// las contraseñas de respaldo para armar el archivo .txt; el sistema solo conserva sus hashes.
-    /// </summary>
     public CredencialesGeneradas CrearAdministrador(string contrasena)
     {
         if (ExisteAdministrador)
@@ -110,7 +85,6 @@ public partial class Comercio
         return new CredencialesGeneradas(contrasena, codigos);
     }
 
-    /// <summary>Entrada a la administración: solo con la contraseña del administrador.</summary>
     public Administrador IniciarSesionAdministrador(string? contrasena)
     {
         VerificarBloqueo(ClaveAdministrador);
@@ -131,7 +105,6 @@ public partial class Comercio
         return administrador;
     }
 
-    /// <summary>Genera contraseñas de respaldo nuevas (las anteriores dejan de servir). Pide la contraseña actual.</summary>
     public CredencialesGeneradas RegenerarCodigos(Empleado? usuario, string contrasenaActual)
     {
         var administrador = ExigirAdministrador(usuario);
@@ -144,17 +117,12 @@ public partial class Comercio
         return new CredencialesGeneradas(contrasenaActual, codigos);
     }
 
-    /// <summary>
-    /// Paso 1 de la recuperación: comprueba la clave de recuperación (contraseña de respaldo) sin cambiar nada.
-    /// Un error cuenta como intento fallido, igual que al entrar.
-    /// </summary>
     public void VerificarCodigoRecuperacion(string? codigoRespaldo)
     {
         VerificarBloqueo(ClaveRecuperacion);
         AdministradorConCodigo(codigoRespaldo);
     }
 
-    /// <summary>Entra como administrador con una contraseña de respaldo (reutilizable) y fija una contraseña nueva.</summary>
     public Administrador RecuperarAdministrador(string? codigoRespaldo, string? contrasenaNueva)
     {
         VerificarBloqueo(ClaveRecuperacion);
@@ -185,9 +153,6 @@ public partial class Comercio
         return administrador;
     }
 
-    // ================= Inicio de sesión =================
-
-    /// <summary>Inicio de sesión de los empleados (usuario y contraseña). El administrador entra aparte.</summary>
     public Empleado IniciarSesion(string? usuario, string? contrasena)
     {
         var clave = Cadenas.Normalizar(usuario);
@@ -207,10 +172,6 @@ public partial class Comercio
         return empleado;
     }
 
-    /// <summary>
-    /// El administrador cambia su propia contraseña («Mi cuenta»). Los empleados no cambian la suya: se la cambia el
-    /// administrador desde «Empleados» (<see cref="ModificarEmpleado"/>).
-    /// </summary>
     public void CambiarContrasena(Empleado? usuario, string contrasenaActual, string contrasenaNueva)
     {
         var administrador = ExigirSesion(usuario);
@@ -234,7 +195,6 @@ public partial class Comercio
         _intentos.Remove(clave);
     }
 
-    /// <summary>Cuenta un fallo y devuelve su número (1, 2, …). Al llegar al máximo, bloquea el ingreso.</summary>
     private int RegistrarFallo(string clave)
     {
         var fallidos = (_intentos.TryGetValue(clave, out var estado) ? estado.Fallidos : 0) + 1;
@@ -243,8 +203,6 @@ public partial class Comercio
             : (fallidos, null);
         return fallidos;
     }
-
-    // ================= Empleados (anadir/borrar/modificarEmpleado del diagrama) =================
 
     public Empleado AnadirEmpleado(Empleado? usuario, DatosEmpleado datos)
     {
@@ -271,7 +229,6 @@ public partial class Comercio
         Registrar(admin, "Cambio de contraseña de empleado", $"Se cambió la contraseña de {empleado.NombreCompleto}.");
     }
 
-    /// <summary>Baja lógica. El administrador no se puede dar de baja.</summary>
     public void BorrarEmpleado(Empleado? usuario, int dniEmpleado)
     {
         var admin = ExigirAdministrador(usuario);
@@ -285,10 +242,6 @@ public partial class Comercio
         Registrar(admin, "Baja de empleado", $"Se dio de baja a {empleado.NombreCompleto} (DNI {empleado.Dni}).");
     }
 
-    /// <summary>
-    /// modificarEmpleado() del diagrama: nombre, apellido, usuario y, si se escribe, una contraseña nueva.
-    /// Valida todo antes de cambiar nada, así un error no deja al empleado a medio modificar.
-    /// </summary>
     public Empleado ModificarEmpleado(Empleado? usuario, int dniEmpleado, CambiosEmpleado cambios)
     {
         var admin = ExigirAdministrador(usuario);
@@ -324,12 +277,6 @@ public partial class Comercio
             ? empleado
             : throw new ReglaNegocioException("No se encontró un empleado activo con ese DNI.");
 
-    // ================= Clientes =================
-
-    /// <summary>
-    /// Alta de cliente (abre su cuenta corriente). Solo el administrador: el empleado únicamente cambia la deuda
-    /// (vendiendo a cuenta corriente o cobrando una entrega). Si existía y estaba dado de baja, se reactiva.
-    /// </summary>
     public Cliente AnadirCliente(Empleado? usuario, string nombre, string apellido, int dni)
     {
         var admin = ExigirAdministrador(usuario);
@@ -352,7 +299,6 @@ public partial class Comercio
         return cliente;
     }
 
-    /// <summary>Baja lógica. Solo el administrador y solo si el cliente no tiene deuda.</summary>
     public void BorrarCliente(Empleado? usuario, int dni)
     {
         var admin = ExigirAdministrador(usuario);
@@ -364,20 +310,12 @@ public partial class Comercio
     private Cliente ClienteActivo(int dni) =>
         BuscarCliente(dni) ?? throw new ReglaNegocioException("No se encontró ese cliente.");
 
-    // ================= Cuenta corriente =================
-
-    /// <summary>consultarCuenta() del diagrama: el cliente con sus movimientos.</summary>
     public Cliente ConsultarCuenta(Empleado? usuario, int dniCliente)
     {
         ExigirSesion(usuario);
         return ClienteActivo(dniCliente);
     }
 
-    /// <summary>
-    /// modificarCuentaCorriente(): el cliente entrega dinero y se resta de su deuda. Si lo cobra un empleado, entra
-    /// como efectivo en su caja (tiene que tenerla abierta). Si lo recibe el administrador, que no tiene caja, solo
-    /// baja la deuda y queda anotado en el registro de operaciones.
-    /// </summary>
     public MovimientoCuenta RegistrarPago(Empleado? usuario, int dniCliente, decimal monto)
     {
         var quien = ExigirSesion(usuario);

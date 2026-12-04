@@ -1,28 +1,17 @@
 namespace StockVentas.Core.Modelos;
 
-/// <summary>Comercio: productos y stock (anadir/borrar/modificarProductos del diagrama).</summary>
 public partial class Comercio
 {
-    // ================= Consultas =================
-
-    /// <summary>SOBRECARGA (polimorfismo estático): se busca por código interno…</summary>
+    // POLIMORFISMO (SOBRECARGA, polimorfismo estático): BuscarProducto por código interno o por código de barras.
     public Producto? BuscarProducto(long codigo) => _productos.FirstOrDefault(p => p.Activo && p.Codigo == codigo);
 
-    /// <summary>…o por código de barras (el lector escribe el código como si fuera el teclado).</summary>
     public Producto? BuscarProducto(string? codigoBarras) =>
         string.IsNullOrWhiteSpace(codigoBarras) ? null : _productos.FirstOrDefault(p => p.Activo && p.TieneCodigoBarras(codigoBarras));
 
-    /// <summary>
-    /// Busca por código, código de barras o texto en descripción, categoría o proveedor. Devuelve la lista en
-    /// orden alfabético y, entre productos del mismo nombre, de la medida menor a la mayor (<see cref="OrdenProductos"/>).
-    /// </summary>
     public IReadOnlyList<Producto> BuscarProductos(string? texto) =>
         Filtrar(_productos.Where(p => p.Activo), texto)
             .OrderBy(p => p.Descripcion, OrdenProductos.Instancia).ThenBy(p => p.Codigo).ToList();
 
-    /// <summary>
-    /// Categorías para elegir: las predeterminadas (en su orden) y después las que ya usan otros productos.
-    /// </summary>
     public IReadOnlyList<string> Categorias
     {
         get
@@ -37,15 +26,10 @@ public partial class Comercio
         }
     }
 
-    /// <summary>Productos activos de una categoría (sin distinguir mayúsculas ni acentos).</summary>
     public IReadOnlyList<Producto> ProductosDeCategoria(string? categoria) =>
         _productos.Where(p => p.Activo && Cadenas.Normalizar(p.Categoria) == Cadenas.Normalizar(categoria))
                   .OrderBy(p => p.Descripcion, OrdenProductos.Instancia).ToList();
 
-    /// <summary>
-    /// Productos que todavía tienen stock y ya vencieron o están dentro de sus días de aviso.
-    /// Primero los que vencen (o vencieron) antes.
-    /// </summary>
     public IReadOnlyList<Producto> AvisosDeVencimiento =>
         _productos.Where(p => p.Activo && p.Cantidad > 0 && (p.EstaVencido(_reloj.Ahora) || p.EstaPorVencer(_reloj.Ahora)))
                   .OrderBy(p => p.FechaVencimiento)
@@ -53,8 +37,6 @@ public partial class Comercio
 
     public IReadOnlyList<Producto> ProductosConPocoStock =>
         _productos.Where(p => p.Activo && p.TienePocoStock).OrderBy(p => p.Cantidad).ToList();
-
-    // ================= Altas, cambios y bajas (solo el administrador) =================
 
     public Producto AnadirProducto(Empleado? usuario, DatosProducto datos)
     {
@@ -68,7 +50,6 @@ public partial class Comercio
         return producto;
     }
 
-    /// <summary>Modifica los datos del producto. El stock solo cambia por ventas o por re-stock.</summary>
     public Producto ModificarProducto(Empleado? usuario, long codigo, DatosProducto datos)
     {
         var admin = ExigirAdministrador(usuario);
@@ -80,7 +61,6 @@ public partial class Comercio
         return producto;
     }
 
-    /// <summary>Baja lógica: deja de aparecer, pero se conserva en las ventas anteriores.</summary>
     public void BorrarProducto(Empleado? usuario, long codigo)
     {
         var admin = ExigirAdministrador(usuario);
@@ -89,10 +69,6 @@ public partial class Comercio
         Registrar(admin, "Baja de producto", $"Se dio de baja «{producto.Descripcion}» (código {producto.Codigo}).");
     }
 
-    /// <summary>
-    /// Ingreso de mercadería (re-stock). Lo puede hacer cualquier usuario con sesión. Opcionalmente cambia el
-    /// costo (el precio final acompaña, porque el margen queda igual) y la fecha de vencimiento.
-    /// </summary>
     public Producto ReponerStock(Empleado? usuario, long codigo, decimal cantidad, decimal? nuevoCosto = null,
         DateTime? nuevaFechaVencimiento = null)
     {
@@ -111,9 +87,6 @@ public partial class Comercio
         return producto;
     }
 
-    // ================= Precios y promociones (solo el administrador) =================
-
-    /// <summary>Pone la promoción (descuento en %) de un producto. Con 0 se la quita.</summary>
     public Producto AplicarPromocion(Empleado? usuario, long codigo, decimal porcentaje)
     {
         var admin = ExigirAdministrador(usuario);
@@ -127,7 +100,6 @@ public partial class Comercio
         return producto;
     }
 
-    /// <summary>Quita las promociones de todos los productos. Devuelve cuántos tenían.</summary>
     public int QuitarPromociones(Empleado? usuario)
     {
         var admin = ExigirAdministrador(usuario);
@@ -138,11 +110,6 @@ public partial class Comercio
         return conPromocion.Count;
     }
 
-    /// <summary>
-    /// Sube (porcentaje positivo) o baja (negativo) el precio final de todos los productos de una categoría.
-    /// El costo queda igual y se recalcula el margen. Primero se revisan todos: si alguno quedaría a un precio
-    /// menor o igual a su costo, no se cambia ninguno. Antes se hace una copia de seguridad.
-    /// </summary>
     public IReadOnlyList<Producto> AjustarPreciosDeCategoria(Empleado? usuario, string? categoria, decimal porcentaje)
     {
         var admin = ExigirAdministrador(usuario);

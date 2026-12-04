@@ -1,6 +1,5 @@
 namespace StockVentas.Core.Modelos;
 
-/// <summary>Comercio: historial, bitácora, productos fallidos, ganancias, configuración y copias de seguridad.</summary>
 public partial class Comercio
 {
     public ResultadoHistorial BuscarVentas(Empleado? usuario, FiltroVentas filtro)
@@ -19,7 +18,6 @@ public partial class Comercio
         return new ResultadoHistorial(ventas, ventas.Where(v => !v.EstaCancelada).Sum(v => v.Total));
     }
 
-    /// <summary>Bitácora de operaciones sensibles (solo lectura, solo administrador).</summary>
     public IReadOnlyList<EntradaBitacora> ConsultarBitacora(Empleado? usuario, DateTime? desde = null, DateTime? hasta = null)
     {
         ExigirAdministrador(usuario);
@@ -29,7 +27,6 @@ public partial class Comercio
             .ToList();
     }
 
-    /// <summary>Lista de productos fallidos: se arma con las ventas canceladas como «Fallido».</summary>
     public IReadOnlyList<ProductoFallido> ListarFallidos(Empleado? usuario, DateTime? desde = null, DateTime? hasta = null)
     {
         ExigirAdministrador(usuario);
@@ -42,10 +39,6 @@ public partial class Comercio
             .ToList();
     }
 
-    /// <summary>
-    /// Unidades e importe vendidos de cada producto en el período (solo ventas vigentes, sin recargo de tarjeta).
-    /// Incluye los productos activos que no se vendieron (con 0), para poder ver los menos vendidos.
-    /// </summary>
     public IReadOnlyList<ProductoVendido> VentasPorProducto(Empleado? usuario, DateTime desde, DateTime hasta)
     {
         ExigirAdministrador(usuario);
@@ -63,7 +56,6 @@ public partial class Comercio
         return resultado;
     }
 
-    /// <summary>Ventas canceladas dentro del período (por la fecha de cancelación), de la más nueva a la más vieja.</summary>
     public IReadOnlyList<Venta> VentasCanceladas(Empleado? usuario, DateTime desde, DateTime hasta)
     {
         ExigirAdministrador(usuario);
@@ -72,7 +64,6 @@ public partial class Comercio
                      .ToList();
     }
 
-    /// <summary>Productos que ya vencieron y todavía tienen unidades sin vender (hoy, sin importar el período).</summary>
     public IReadOnlyList<Producto> ProductosVencidosSinVender(Empleado? usuario)
     {
         ExigirAdministrador(usuario);
@@ -81,10 +72,6 @@ public partial class Comercio
                          .ToList();
     }
 
-    /// <summary>
-    /// Ganancia = ventas vigentes − su costo − costo de lo cancelado como «Vencido».
-    /// El recargo de tarjeta no se cuenta como ganancia. «Fallido» no resta costo.
-    /// </summary>
     public ReporteGanancias CalcularGanancias(Empleado? usuario, DateTime desde, DateTime hasta)
     {
         ExigirAdministrador(usuario);
@@ -99,7 +86,6 @@ public partial class Comercio
         return new ReporteGanancias(ventas, costo, costoVencidos, ventas - costo - costoVencidos);
     }
 
-    /// <summary>Cambia el recargo de un medio de pago que lo admite (tarjeta de crédito o QR).</summary>
     public void CambiarRecargo(Empleado? usuario, MedioPago medio, decimal porcentaje)
     {
         var admin = ExigirAdministrador(usuario);
@@ -118,9 +104,6 @@ public partial class Comercio
     public void CambiarRecargoTarjeta(Empleado? usuario, decimal porcentaje) =>
         CambiarRecargo(usuario, MedioPago.Tarjeta, porcentaje);
 
-    // ================= Copias de seguridad =================
-
-    /// <summary>Cualquier usuario puede hacer la copia de su turno.</summary>
     public string CrearCopiaDeTurno(Empleado? usuario)
     {
         var quien = ExigirSesion(usuario);
@@ -135,13 +118,8 @@ public partial class Comercio
         return _respaldo?.Listar() ?? Array.Empty<InfoRespaldo>();
     }
 
-    /// <summary>
-    /// Verifica que quien pide restaurar una copia sea el administrador. La restauración reemplaza
-    /// el comercio entero, así que la hace la capa que lee y guarda el archivo.
-    /// </summary>
     public void AutorizarRestauracion(Empleado? usuario) => ExigirAdministrador(usuario);
 
-    /// <summary>Después de restaurar, el comercio nuevo deja constancia en su bitácora.</summary>
     public void RegistrarRestauracion(Empleado? usuario, string nombreCopia)
     {
         var admin = ExigirAdministrador(usuario);

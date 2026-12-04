@@ -1,8 +1,7 @@
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// Un renglón de la cuenta corriente de un cliente. Es PARTE del Cliente (composición): lo crea el
-/// propio Cliente y no existe fuera de él. El monto siempre es positivo; el tipo dice si suma o resta deuda.
+/// COMPOSICIÓN: es parte del Cliente. Lo crea el propio Cliente y no existe fuera de él.
 /// </summary>
 public class MovimientoCuenta
 {

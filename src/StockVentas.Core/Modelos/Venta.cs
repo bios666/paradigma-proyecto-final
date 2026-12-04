@@ -3,10 +3,9 @@ using System.Text;
 namespace StockVentas.Core.Modelos;
 
 /// <summary>
-/// Venta. Mientras no está confirmada funciona como carrito.
-/// COMPOSICIÓN: la venta crea sus <see cref="LineaVenta"/> por dentro y solo deja leerlas.
-/// Los métodos AnadirProducto, EliminarProducto y AnadirCantidad son los del diagrama.
-/// ASOCIACIÓN: la venta «conoce» a su empleado, su caja y su cliente por el número o el DNI.
+/// COMPOSICIÓN: la venta crea sus LineaVenta y su CancelacionVenta por dentro y solo deja leerlas.
+/// ASOCIACIÓN: la venta conoce a su empleado, su caja y su cliente por el número o el DNI.
+/// POLIMORFISMO: implementa IMostrable y responde MostrarInfo() a su manera.
 /// </summary>
 public class Venta : IMostrable
 {
@@ -29,25 +28,18 @@ public class Venta : IMostrable
     [JsonConstructor]
     private Venta() { }
 
-    /// <summary>Carrito nuevo de un empleado en su caja (lo crea el Comercio).</summary>
     internal Venta(int dniEmpleado, int numeroCaja)
     {
         DniEmpleado = dniEmpleado;
         NumeroCaja = numeroCaja;
     }
 
-    // ---- Consultas ----
-
-    /// <summary>«productos» del diagrama: ahora son líneas con cantidad y precio del momento.</summary>
-    [JsonIgnore] // vista de solo lectura de la lista privada
+    [JsonIgnore]
     public IReadOnlyList<LineaVenta> Productos => _productos;
 
     public bool EstaConfirmada => NumeroVenta > 0;
     public bool EstaCancelada => Cancelacion != null;
 
-    /// <summary>
-    /// ¿Lleva comprobante de pago? Las ventas en cuenta corriente no: el cliente no pagó, solo sumó deuda.
-    /// </summary>
     public bool TieneComprobante => MedioPago != MedioPago.CuentaCorriente;
     public decimal Subtotal => Calculo.Redondear(_productos.Sum(l => l.Subtotal));
     public decimal Total => Subtotal + Recargo;
@@ -57,12 +49,6 @@ public class Venta : IMostrable
     public decimal CantidadDe(long codigoProducto) =>
         _productos.FirstOrDefault(l => l.CodigoProducto == codigoProducto)?.Cantidad ?? 0;
 
-    // ---- Métodos del diagrama (carrito) ----
-
-    /// <summary>
-    /// anadirProducto(): si el producto ya está en la venta, suma la cantidad. La cantidad va en la unidad del
-    /// producto: unidades, o kg para los que se venden por peso (250 gr = 0,25).
-    /// </summary>
     public void AnadirProducto(Producto producto, decimal cantidad)
     {
         ExigirNoConfirmada();
@@ -73,10 +59,9 @@ public class Venta : IMostrable
         else linea.Sumar(cantidad);
     }
 
-    /// <summary>SOBRECARGA (polimorfismo estático): mismo nombre, otros parámetros. Agrega una unidad.</summary>
+    // POLIMORFISMO (SOBRECARGA, polimorfismo estático): mismo nombre que el anterior, otros parámetros.
     public void AnadirProducto(Producto producto) => AnadirProducto(producto, 1);
 
-    /// <summary>anadirCantidad(): suma cantidad a un producto que ya está en la venta.</summary>
     public void AnadirCantidad(Producto producto, decimal cantidad)
     {
         ExigirNoConfirmada();
@@ -86,7 +71,6 @@ public class Venta : IMostrable
         linea.Sumar(cantidad);
     }
 
-    /// <summary>eliminarProducto() del diagrama (eliminarDelCarrito en Caja).</summary>
     public void EliminarProducto(long codigoProducto)
     {
         ExigirNoConfirmada();
@@ -98,8 +82,6 @@ public class Venta : IMostrable
     public string MostrarInfo() =>
         $"Venta N° {NumeroVenta} - {Formato.Fecha(FechaVenta)} - {Formato.Nombre(MedioPago)} - {Formato.Moneda(Total)}" +
         (EstaCancelada ? $" (cancelada: {Formato.Nombre(Cancelacion!.Motivo)})" : "");
-
-    // ---- Cambios de estado (los pide el Comercio después de validar) ----
 
     internal void Confirmar(int numero, DateTime fecha, MedioPago medioPago, int? dniCliente, ResumenPago resumen, decimal? montoRecibido)
     {
@@ -125,9 +107,6 @@ public class Venta : IMostrable
             throw new ReglaNegocioException("Esta venta ya fue confirmada y no se puede modificar.");
     }
 
-    // ---- ticketVenta() del diagrama ----
-
-    /// <summary>Texto del ticket. La pantalla lo muestra o lo guarda como archivo.</summary>
     public string GenerarTicket()
     {
         var sb = new StringBuilder();
@@ -189,7 +168,9 @@ public class Venta : IMostrable
     }
 }
 
-/// <summary>Datos de la cancelación de una venta (parte de la Venta).</summary>
+/// <summary>
+/// COMPOSICIÓN: es parte de la Venta.
+/// </summary>
 public class CancelacionVenta
 {
     [JsonInclude] public DateTime Fecha { get; private set; }

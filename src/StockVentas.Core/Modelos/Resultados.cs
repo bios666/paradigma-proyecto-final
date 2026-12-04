@@ -1,14 +1,9 @@
 namespace StockVentas.Core.Modelos;
 
-// Datos que viajan como argumentos o respuestas de los mensajes. Son registros simples (record):
-// solo agrupan valores, no tienen comportamiento propio.
-
-/// <summary>Credenciales recién generadas del administrador (se guardan en un único archivo credenciales.txt).</summary>
 public sealed record CredencialesGeneradas(string Contrasena, IReadOnlyList<string> CodigosRespaldo);
 
 public sealed record DatosEmpleado(string Nombre, string Apellido, int Dni, string Usuario, string Contrasena);
 
-/// <summary>Cambios de un empleado. El DNI no cambia (es su identidad). La contraseña nueva es opcional.</summary>
 public sealed record CambiosEmpleado(string Nombre, string Apellido, string Usuario, string? ContrasenaNueva = null);
 
 public sealed record DatosProducto(
@@ -25,7 +20,6 @@ public sealed record DatosProducto(
     int DiasAvisoVencimiento = ReglasSistema.DiasAvisoVencimientoInicial,
     UnidadMedida UnidadMedida = UnidadMedida.Unidad);
 
-/// <summary>Montos de una caja, con las cancelaciones ya descontadas.</summary>
 public sealed record SaldoCaja(
     decimal MontoInicial,
     decimal VentasEfectivo,
@@ -39,13 +33,12 @@ public sealed record SaldoCaja(
 {
     public static readonly SaldoCaja Cero = new(0, 0, 0, 0, 0, 0);
 
-    /// <summary>Efectivo que debería haber: inicial + ventas en efectivo + pagos de deuda − salidas de dinero.</summary>
     public decimal SaldoEfectivo => MontoInicial + VentasEfectivo + PagosDeuda - SalidasDinero;
 
-    /// <summary>Total vendido con todos los medios de pago.</summary>
     public decimal TotalVendido =>
         VentasEfectivo + VentasDebito + VentasTarjeta + VentasTransferencia + VentasQR + VentasCuentaCorriente;
 
+    // POLIMORFISMO (SOBRECARGA de operadores): el operador + suma dos saldos.
     public static SaldoCaja operator +(SaldoCaja a, SaldoCaja b) => new(
         a.MontoInicial + b.MontoInicial,
         a.VentasEfectivo + b.VentasEfectivo,
@@ -75,7 +68,6 @@ public sealed record ProductoFallido(
     DateTime Fecha, long CodigoProducto, string Descripcion, decimal Cantidad, decimal CostoUnitario, int NumeroVenta,
     UnidadMedida UnidadMedida = UnidadMedida.Unidad);
 
-/// <summary>Cuánto se vendió de un producto en un período (sin el recargo de tarjeta). Por kg, las «unidades» son kg.</summary>
 public sealed record ProductoVendido(long Codigo, string Descripcion, decimal Unidades, decimal Importe,
     UnidadMedida UnidadMedida = UnidadMedida.Unidad);
 
