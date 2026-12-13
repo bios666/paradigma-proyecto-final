@@ -237,15 +237,24 @@ vuelve a contar como nuevo.
 | Archivo | Para qué |
 |---|---|
 | `publicar/windows/StockVentas.exe` | Windows 10/11 de 64 bits. Un solo archivo, con el ícono adentro. |
+| `publicar/windows/StockVentas-Instalador.exe` | El mismo `.exe` con instalador (NSIS): lo copia a `%LOCALAPPDATA%\Programs\StockVentas`, sin pedir administrador, con accesos en el Escritorio y el menú Inicio y desinstalador en Configuración → Aplicaciones. |
 | `publicar/linux/StockVentas` | Cualquier Linux de 64 bits. Un solo archivo (necesita permiso de ejecución). |
 | `publicar/linux/stockventas_<versión>_amd64.deb` | Debian, Ubuntu, Mint: instala en `/opt/stockventas`, con acceso en el menú, ícono y el comando `stockventas`. |
 
-Los tres son **autocontenidos** (`dotnet publish --self-contained -p:PublishSingleFile=true`): traen .NET y las bibliotecas
+Todos son **autocontenidos** (`dotnet publish --self-contained -p:PublishSingleFile=true`): traen .NET y las bibliotecas
 de Avalonia adentro, así que no hay que instalar nada más. No se recorta código porque el guardado en JSON usa reflexión.
 Cada uno va con su `LEEME.txt` (`LEEME-Windows.txt`, `LEEME-Linux.txt`). La versión sale de `<Version>` del proyecto.
 Los datos no quedan junto al programa sino en `%LOCALAPPDATA%\StockVentas` (Windows) o `~/.local/share/StockVentas`
-(Linux) (`RutasApp`), así que actualizar el programa no borra nada. El `.exe` no está firmado: la primera vez Windows
-muestra «Windows protegió su PC» → «Más información» → «Ejecutar de todas formas».
+(Linux) (`RutasApp`), así que actualizar el programa no borra nada.
+
+**Aviso «Windows protegió su PC» (SmartScreen):** el `.exe` no está firmado y, al descargarlo, el navegador le agrega la
+marca «vino de Internet» (`Zone.Identifier`). Mientras el archivo tenga esa marca, SmartScreen avisa **cada vez** que se
+abre. Por eso para Windows se recomienda el **instalador**: avisa una sola vez (al abrir el instalador) y el programa que
+copia a la PC no lleva la marca, así que después abre sin aviso. El instalador se arma con NSIS
+(`empaquetado/windows/stockventas.nsi`, hace falta `sudo apt install nsis`); `publicar-windows.sh` lo genera si encuentra
+`makensis` (se puede indicar otro con la variable `MAKENSIS`). El desinstalador borra el programa y los accesos, pero no
+`%LOCALAPPDATA%\StockVentas`. Con el `.exe` suelto, el aviso se saca con clic derecho → Propiedades → «Desbloquear».
+Firmar el `.exe` no se hizo: el certificado se paga por año y, aun firmado, SmartScreen avisa hasta que gana reputación.
 
 **Ícono:** el original está en `empaquetado/icono-original.png`. A partir de él se generaron (fondo transparente, recortado,
 centrado en un cuadrado) `src/StockVentas.Escritorio/Recursos/icono.ico` (el del `.exe`, `ApplicationIcon`),
